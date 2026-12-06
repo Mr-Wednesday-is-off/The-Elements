@@ -31,10 +31,15 @@ def split_page(html):
     return title, body
 
 
+MONO = (400, 500, 700)
+
+
 def font_css(url_for):
+    faces = [('Figtree', w, f'figtree-latin-{w}-normal.woff2') for w in WEIGHTS]
+    faces += [('JetBrains Mono', w, f'jetbrains-mono-latin-{w}-normal.woff2') for w in MONO]
     return '<style>' + ''.join(
-        f'@font-face{{font-family:"Figtree";font-style:normal;font-weight:{w};font-display:swap;'
-        f'src:url({url_for(w)}) format("woff2")}}' for w in WEIGHTS) + '</style>\n'
+        f'@font-face{{font-family:"{fam}";font-style:normal;font-weight:{w};font-display:swap;'
+        f'src:url({url_for(f)}) format("woff2")}}' for fam, w, f in faces) + '</style>\n'
 
 
 def build_pwa():
@@ -74,8 +79,9 @@ def build_pwa():
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="{SHORT}">
-<link rel="preload" href="fonts/figtree-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-{font_css(lambda w: f"fonts/figtree-latin-{w}-normal.woff2")}<style>html,body{{margin:0;height:100%;background:{BG}}}</style>
+<link rel="preload" href="fonts/figtree-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+{font_css(lambda f: "fonts/" + f)}<style>html,body{{margin:0;height:100%;background:{BG}}}</style>
 </head>
 <body>
 '''
@@ -147,8 +153,7 @@ self.addEventListener('fetch', e => {{
 def build_single():
     DIST.mkdir(exist_ok=True)
     title, body = split_page((SRC / 'app.html').read_text(encoding='utf-8'))
-    fonts = font_css(lambda w: 'data:font/woff2;base64,' + base64.b64encode(
-        (VENDOR / 'fonts' / f'figtree-latin-{w}-normal.woff2').read_bytes()).decode())
+    fonts = font_css(lambda f: 'data:font/woff2;base64,' + base64.b64encode((VENDOR / 'fonts' / f).read_bytes()).decode())
     body = FONT_LINKS.sub(fonts, body)
     body = CDN.sub(lambda m: '<script>\n' + (VENDOR / 'three' / m.group(1)).read_text(encoding='utf-8')
                    .replace('</script', '<\\/script') + '\n</script>', body)

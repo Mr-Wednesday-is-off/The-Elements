@@ -15,245 +15,197 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Elements">
-<link rel="preload" href="fonts/figtree-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2) format("woff2")}</style>
+<link rel="preload" href="fonts/figtree-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:"Figtree";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/figtree-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/figtree-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Figtree";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}@font-face{font-family:"JetBrains Mono";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/jetbrains-mono-latin-700-normal.woff2) format("woff2")}</style>
 <style>html,body{margin:0;height:100%;background:#04060b}</style>
 </head>
 <body>
 <style>
-/* VOICE occasion: a hushed, luminous science showcase
-   IDEA a spectroscopy lab at night: a glass periodic table that lights up element by element as Lehrer names each one
-   PICTURE full-bleed WebGL scene: glass tile table, a live Bohr atom over the sung element, its real emission lines
-   COLOUR ink-black blue ground, white ink, ten family hues, each element's own emission colour as the accent
-   TYPE Figtree (a Google Sans stand-in) throughout, tabular figures for data
-   LAYOUT laptop: scene fills the screen, readout lower-left, spectrum + timeline dock along the bottom, dossier right; phone: readout top, dock bottom, dossier as a sheet */
-:root{color-scheme:dark;--bg:#04060b;--ink:#eef2ff;--mute:#a3aecb;--faint:#66718f;--line:rgba(170,190,255,.14);--panel:rgba(9,13,26,.78);--acc:#8ab4ff;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--gl:max(3.2vw,16px,env(safe-area-inset-left,0px));--gr:max(3.2vw,16px,env(safe-area-inset-right,0px))}
+/* VOICE occasion: a luminous science showcase, recreated from Google DeepMind's Gemini 4 Argon demo
+   IDEA a lab instrument readout: one glass atom under glow, flanked by data panels, a periodic table below as the dial
+   PICTURE the atom, centred: glass orbital lobes, a glossy nucleus, beaded electron rings, all lit in the element's colour
+   COLOUR near-black ground washed with the element's family colour; white values, grey monospaced labels, coral play pill
+   TYPE Figtree for names and prose (Google Sans stand-in), JetBrains Mono for labels and data
+   LAYOUT header strip with transport; title block centred; essentials left, uses + spectrum right; flat table along the bottom. Phone: panels move into a Details sheet */
+:root{color-scheme:dark;--bg:#04070a;--ink:#e9edf3;--mute:#8a94a6;--faint:#5c6676;--line:rgba(190,205,230,.1);--acc:#36c5ff;--coral:#ff5e57;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;--sans:"Google Sans","Google Sans Text",Figtree,system-ui,sans-serif;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--gl:max(1.6vw,14px,env(safe-area-inset-left,0px));--gr:max(1.6vw,14px,env(safe-area-inset-right,0px));--row:clamp(11px,2.05vh,21px)}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden}
-body{font:15px/1.45 "Google Sans","Google Sans Text",Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+body{font:13px/1.4 var(--sans);-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
-#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.scrim{position:fixed;left:0;bottom:0;width:min(820px,78vw);height:72vh;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 75% at 0% 100%,rgba(3,5,10,.9) 0%,rgba(3,5,10,.7) 40%,rgba(3,5,10,0) 100%);transition:opacity .5s}
-.explore .scrim,.intro .scrim{opacity:0}
-.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 60% 45%,transparent 55%,rgba(0,0,4,.55) 100%)}
-.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--safe-t) + 14px) var(--gr) 0 var(--gl);pointer-events:none;z-index:10}
-.top>*{pointer-events:auto}
-.brand{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
-.brand small{font-weight:500;color:var(--mute);font-size:13px}
-.ctrls{display:flex;gap:8px;align-items:center}
-.seg{display:flex;background:rgba(20,26,46,.6);border:1px solid var(--line);border-radius:999px;padding:3px;backdrop-filter:blur(10px)}
-.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
-.seg button[aria-pressed=true]{background:rgba(138,180,255,.18);color:var(--ink)}
-.icon{width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:rgba(20,26,46,.6);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px)}
-.icon:hover,.seg button:hover{color:var(--ink)}
-.pill{height:36px;padding:0 15px 0 12px;border-radius:999px;border:0;background:var(--ink);color:#05070e;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
-.pill svg{width:16px;height:16px}
-.pill:hover{background:#fff}
-#ihelp{position:fixed;right:var(--gr);top:calc(var(--safe-t) + 62px);z-index:11;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;backdrop-filter:blur(16px)}
-#ihelp h4{margin:0 0 6px;font-size:16px}
-#ihelp ol{margin:8px 0 14px;padding-left:20px;color:#d6ddf2;font-size:14px}
-#ihelp li{margin-bottom:6px}
-#ihelp .kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.1);font-weight:600;white-space:nowrap}
-#ihelp .kbd svg{width:14px;height:14px}
-#ihelp p{margin:0 0 12px;color:var(--mute);font-size:13px}
-#update{position:fixed;left:50%;top:calc(var(--safe-t) + 64px);transform:translateX(-50%);z-index:11;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;font-size:14px;backdrop-filter:blur(16px);white-space:nowrap}
-#update button{border:0;border-radius:999px;background:var(--ink);color:#05070e;font-weight:700;padding:7px 14px;cursor:pointer}
-.icon svg{width:17px;height:17px}
-#readout{position:fixed;left:var(--gl);bottom:calc(var(--safe-b) + 150px);width:min(440px,44vw);pointer-events:none;z-index:3;transition:opacity .4s}
-#readout .zrow{display:flex;align-items:baseline;gap:12px;color:var(--mute);font-size:14px;font-weight:600}
-#readout .zrow b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
-#readout .dot{width:9px;height:9px;border-radius:50%;display:inline-block;transform:translateY(-1px)}
-#rname{font-size:clamp(40px,5.4vw,68px);font-weight:700;letter-spacing:-.03em;line-height:1.02;margin:4px 0 12px;text-shadow:0 2px 30px rgba(0,0,0,.6)}
-.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin:0}
-.stats div{border-top:1px solid var(--line);padding-top:7px}
-.stats dt{font-size:12px;color:var(--faint);font-weight:600}
-.stats dd{margin:2px 0 0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shells{display:flex;gap:4px;flex-wrap:wrap}
-.shells span{min-width:24px;padding:1px 5px;border-radius:5px;background:rgba(138,180,255,.12);text-align:center;font-size:13px}
-#caption{font-size:14px;color:var(--mute);margin-top:12px;min-height:1.4em}
-#dock{position:fixed;left:0;right:0;bottom:0;padding:0 var(--gr) calc(var(--safe-b) + 14px) var(--gl);z-index:4;background:linear-gradient(to top,rgba(3,5,10,.95) 45%,rgba(3,5,10,.6) 80%,rgba(3,5,10,0));padding-top:34px}
-.specrow{display:grid;grid-template-columns:minmax(0,760px) 1fr;gap:20px;align-items:end;margin-bottom:10px}
-.spec{position:relative}
-.spec .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);font-weight:600;margin-bottom:4px}
-#spec{width:100%;height:58px;display:block;border-radius:8px;background:#05070e;border:1px solid var(--line)}
-.trail{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
-.trail span{font-weight:700;font-size:13px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.05);color:var(--mute);border:1px solid transparent}
-.trail span.now{color:var(--ink);border-color:currentColor}
-#count{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
-.transport{display:flex;gap:14px;align-items:center}
-#play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#05070e;display:grid;place-items:center;cursor:pointer;flex:none}
-#play svg{width:18px;height:18px}
-.time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-#track{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
-#track .rail{position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(255,255,255,.12);border-radius:2px}
-#track .fill{position:absolute;left:0;top:14px;height:2px;background:var(--ink);border-radius:2px;width:0}
-#track i{position:absolute;top:8px;width:2px;height:14px;border-radius:1px;opacity:.28;transform:translateX(-1px)}
-#track i.on{opacity:1}
-#track .head{position:absolute;top:7px;width:16px;height:16px;border-radius:50%;background:var(--ink);transform:translateX(-8px);box-shadow:0 0 0 4px rgba(255,255,255,.12)}
-#intro{position:fixed;inset:0;z-index:8;display:flex;align-items:center;padding:calc(var(--safe-t) + 70px) var(--gr) calc(var(--safe-b) + 40px) var(--gl);background:linear-gradient(90deg,rgba(3,5,10,.92) 0%,rgba(3,5,10,.6) 40%,rgba(3,5,10,0) 75%);transition:opacity .6s}
-#intro.gone{opacity:0;pointer-events:none}
-.card{max-width:560px}
-.card h1{font-size:clamp(48px,7.4vw,92px);line-height:.98;letter-spacing:-.035em;margin:0 0 18px;font-weight:800}
-.card p{font-size:17px;color:var(--mute);margin:0 0 26px;max-width:46ch}
-.btns{display:flex;gap:12px;flex-wrap:wrap}
-.btn{border:0;border-radius:999px;padding:14px 24px;font-weight:700;font-size:15px;cursor:pointer;display:inline-flex;gap:10px;align-items:center}
-.btn.pri{background:var(--ink);color:#05070e}
-.btn.sec{background:rgba(255,255,255,.08);border:1px solid var(--line)}
-.btn:disabled{opacity:.5;cursor:wait}
-.load{margin-top:18px;font-size:13px;color:var(--faint);display:flex;gap:10px;align-items:center}
-.load .bar{width:160px;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
-.load .bar b{display:block;height:100%;width:0;background:var(--acc)}
-.legend{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);max-width:520px}
-.legend span{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
-.legend i{width:9px;height:9px;border-radius:2px}
-#xbar{position:fixed;left:var(--gl);top:calc(var(--safe-t) + 66px);z-index:4;display:none;flex-direction:column;gap:10px;max-width:min(560px,calc(100vw - 32px))}
-#xbar.on{display:flex}
-#xbar .seg{flex-wrap:wrap;border-radius:16px}
-#xbar .seg button{padding:6px 11px;font-size:12.5px}
-.ramp{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
-.ramp b{height:6px;width:160px;border-radius:3px;display:block}
-.ramp input{width:170px;accent-color:var(--acc)}
-#hint{font-size:13px;color:var(--faint)}
-#dossier{position:fixed;right:var(--gr);top:calc(var(--safe-t) + 66px);bottom:calc(var(--safe-b) + 150px);width:min(400px,40vw);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);overflow:auto;padding:20px 20px 24px;transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
-#dossier.open{transform:none}
-.dhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
-.tile{width:66px;height:66px;border-radius:12px;border:2px solid;display:grid;place-items:center;font-size:30px;font-weight:800;position:relative;flex:none;background:rgba(255,255,255,.03)}
-.tile small{position:absolute;top:4px;left:7px;font-size:11px;font-weight:600}
-.dhead h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.05}
-.dhead p{margin:3px 0 0;color:var(--mute);font-size:13px}
-.close{position:absolute;top:14px;right:14px}
-#dossier h3{font-size:13px;color:var(--faint);margin:18px 0 6px;font-weight:700}
-#dossier .desc{font-size:14.5px;color:#d6ddf2;margin:0}
-.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
-.props div{border-top:1px solid var(--line);padding-top:6px}
-.props dt{font-size:11.5px;color:var(--faint);font-weight:600}
-.props dd{margin:1px 0 0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
-.lines{display:flex;flex-wrap:wrap;gap:6px}
-.lines span{font-size:12.5px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.05);display:inline-flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
-.lines i{width:8px;height:8px;border-radius:50%}
-.src{font-size:12px;color:var(--faint);margin-top:18px}
-#sync{position:fixed;right:var(--gr);top:calc(var(--safe-t) + 62px);z-index:11;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(16px)}
-#sync h4{margin:0 0 8px;font-size:15px}
-#sync p{margin:0 0 12px;color:var(--mute);font-size:13px}
-#sync label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
-#sync input[type=range]{width:100%;accent-color:var(--acc);margin-bottom:12px}
-#sync .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
-#sync .btn{padding:9px 14px;font-size:13px}
-#tapinfo{font-size:13px;color:var(--acc);min-height:1.2em}
-#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 128px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:14px;z-index:7;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#app{position:fixed;inset:0;pointer-events:none}
+#app .hit{pointer-events:auto}
+.hd{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:16px;padding:calc(var(--safe-t) + 12px) var(--gr) 0 var(--gl)}
+.brand b{display:block;font-size:15px;font-weight:700;letter-spacing:-.01em}
+.brand small{display:block;font-size:10px;color:var(--mute);margin-top:1px}
+.transport{display:flex;flex-direction:column;align-items:center;gap:7px}
+.trow{display:flex;align-items:center;gap:12px}
+.pill{border:0;border-radius:999px;background:var(--coral);color:#fff;font:700 10.5px/1 var(--mono);letter-spacing:.14em;padding:9px 18px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 0 22px rgba(255,94,87,.5);white-space:nowrap;min-width:104px;justify-content:center}
+.pill svg{width:9px;height:9px}
+.pill:disabled{opacity:.75;cursor:wait}
+#wave{width:clamp(180px,24vw,360px);height:26px;cursor:pointer;touch-action:none}
+.tc{font:500 10.5px var(--mono);color:#b9c2d0;letter-spacing:.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cap{font:400 10.5px var(--mono);color:var(--mute);letter-spacing:.03em;min-height:14px;text-align:center}
+.tools{display:flex;gap:7px;justify-content:flex-end}
+.ib{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:rgba(12,18,26,.55);display:grid;place-items:center;cursor:pointer;color:var(--mute)}
+.ib:hover{color:var(--ink)}
+.ib svg{width:15px;height:15px}
+.inst{height:30px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:var(--ink);font:700 10px var(--mono);letter-spacing:.12em;padding:0 11px;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.inst svg{width:13px;height:13px}
+.rule{position:absolute;left:var(--gl);right:var(--gr);top:calc(var(--safe-t) + 64px);height:1px;background:var(--line)}
+.title{position:absolute;left:50%;top:calc(var(--safe-t) + 74px);transform:translateX(-50%);text-align:center;white-space:nowrap}
+.zn{font:500 11px var(--mono);color:#cfd6e2;display:flex;justify-content:center;align-items:center;gap:6px}
+.zn i{width:6px;height:6px;border-radius:50%;background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.sym{font:800 clamp(40px,7.4vh,74px)/1 var(--sans);color:var(--acc);letter-spacing:-.02em;margin:3px 0 4px;text-shadow:0 0 26px color-mix(in srgb,var(--acc) 60%,transparent)}
+.nm{font:700 12.5px var(--sans);letter-spacing:.22em;color:#f2f5fa}
+.sub{font:400 9.5px var(--mono);letter-spacing:.12em;color:var(--mute);margin-top:6px}
+.panel{position:absolute;top:28vh;width:clamp(230px,17.5vw,320px)}
+.panel.l{left:var(--gl)}
+.panel.r{right:var(--gr)}
+.ph{display:flex;justify-content:space-between;gap:10px;font:500 9.5px var(--mono);letter-spacing:.16em;color:var(--faint);text-transform:uppercase;padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.rows{margin:0}
+.rows div{display:flex;justify-content:space-between;gap:10px;padding:5px 0}
+.rows dt{font:400 9.5px var(--mono);letter-spacing:.1em;color:var(--mute);text-transform:uppercase;white-space:nowrap}
+.rows dd{margin:0;font:700 10.5px var(--mono);color:var(--ink);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fact{font:400 10.5px/1.55 var(--sans);color:var(--mute);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.uses{list-style:none;margin:0 0 22px;padding:0}
+.uses li{display:flex;gap:10px;font:500 11.5px/1.35 var(--sans);color:#dfe5ee;padding:6px 0}
+.uses li span{font:400 9.5px var(--mono);color:var(--faint);padding-top:2px}
+#spec{width:100%;height:46px;display:block;border-radius:3px;border:1px solid var(--line)}
+.axis{display:flex;justify-content:space-between;font:400 8.5px var(--mono);color:var(--faint);margin-top:4px;letter-spacing:.06em}
+.lam{font:400 8.5px var(--mono);color:var(--faint);margin-top:6px;letter-spacing:.05em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ptable{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 1.8vh);width:83vw}
+.pth{display:flex;justify-content:space-between;align-items:center;gap:16px;font:400 9px var(--mono);letter-spacing:.1em;color:var(--faint);margin-bottom:8px;text-transform:uppercase;white-space:nowrap}
+.pth .sh{display:none}
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{width:5px;height:5px;border-radius:50%}
+.grid{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,var(--row)) calc(var(--row)*.3) repeat(2,var(--row));gap:3px}
+.t{border:0;border-radius:3px;background:rgba(150,157,170,.5);display:flex;justify-content:space-between;align-items:flex-start;padding:2px 5px 0 4px;font:inherit;cursor:pointer;transition:background .25s,box-shadow .25s;position:relative;overflow:hidden}
+.t small{font:400 calc(var(--row)*.36) var(--mono);color:rgba(30,34,42,.75)}
+.t b{font:700 calc(var(--row)*.52)/1 var(--sans);color:#f3f5f8;align-self:center}
+.t:hover{background:rgba(185,192,205,.68)}
+.t.on{background:var(--acc)!important;box-shadow:0 0 14px var(--acc),0 0 3px var(--acc)}
+.t.on small{color:rgba(255,255,255,.85)}
+.t.ring{outline:2px solid #fff;outline-offset:1px}
+.ph-cell{display:flex;align-items:center;justify-content:center;font:400 calc(var(--row)*.32) var(--mono);color:var(--faint);background:rgba(255,255,255,.03);border-radius:3px}
+.gap{grid-column:1/-1}
+#details{position:absolute;display:none}
+.pop{position:absolute;right:var(--gr);top:calc(var(--safe-t) + 50px);width:min(340px,calc(100vw - 28px));background:rgba(9,13,20,.92);border:1px solid var(--line);border-radius:12px;padding:16px;backdrop-filter:blur(14px);z-index:5}
+.pop h4{margin:0 0 6px;font-size:14px}
+.pop p{margin:0 0 10px;color:var(--mute);font-size:12px}
+.pop label{display:flex;justify-content:space-between;font:500 10px var(--mono);letter-spacing:.08em;color:var(--mute);margin-bottom:4px;text-transform:uppercase}
+.pop input[type=range]{width:100%;accent-color:var(--acc);margin-bottom:10px}
+.pop .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.pop hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:5px 10px;font:500 10.5px var(--mono);cursor:pointer;color:var(--mute)}
+.chip[aria-pressed=true]{background:rgba(255,255,255,.14);color:var(--ink)}
+.btn{border:1px solid var(--line);background:rgba(255,255,255,.06);border-radius:8px;padding:7px 12px;font:600 12px var(--sans);cursor:pointer}
+#tapinfo{font-size:12px;color:var(--acc);min-height:1.2em}
+#ihelp ol{margin:6px 0 12px;padding-left:18px;font-size:13px;color:#d6ddf2}
+#ihelp li{margin-bottom:5px}
+.kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.1);font-weight:600;white-space:nowrap}
+.kbd svg{width:13px;height:13px}
+#update{position:absolute;left:50%;top:calc(var(--safe-t) + 100px);transform:translateX(-50%);background:rgba(9,13,20,.92);border:1px solid var(--line);border-radius:999px;padding:5px 5px 5px 14px;display:flex;gap:10px;align-items:center;font-size:12.5px;white-space:nowrap;z-index:6}
+#update button{border:0;border-radius:999px;background:var(--ink);color:#05070e;font-weight:700;padding:6px 12px;cursor:pointer}
+#toast{position:absolute;left:50%;top:calc(var(--safe-t) + 100px);transform:translateX(-50%);background:rgba(9,13,20,.92);border:1px solid var(--line);padding:8px 14px;border-radius:999px;font-size:12.5px;opacity:0;transition:opacity .4s;white-space:nowrap;z-index:6}
 #toast.on{opacity:1}
-.explore #readout,.intro #readout{opacity:0}
-#readout.blank .stats,#readout.blank .zrow{display:none}
-@media (max-width:760px){
-  #readout{top:calc(var(--safe-t) + 60px);bottom:auto;width:auto;right:var(--gr)}
-  #rname{font-size:38px;margin:2px 0 8px}
-  .scrim{top:0;bottom:auto;width:100%;height:44vh;background:linear-gradient(to bottom,rgba(3,5,10,.94) 0%,rgba(3,5,10,.78) 45%,rgba(3,5,10,0) 100%)}
-  #intro{align-items:flex-end;background:linear-gradient(to top,rgba(3,5,10,.96) 52%,rgba(3,5,10,.55) 75%,rgba(3,5,10,0) 100%)}
-  .card h1{font-size:46px;margin-bottom:12px}
-  .card p{font-size:15.5px;margin-bottom:18px}
-  .legend{display:none}
-  .intro #dock{opacity:0;pointer-events:none}
-  .dopen #xbar{display:none}
-  .stats{gap:6px 14px}
-  .stats dd{font-size:13.5px}
-  .stats div:nth-child(n+3){display:none}
-  .specrow{grid-template-columns:1fr}
-  .trail{display:none}
-  #dossier{left:var(--gl);right:var(--gr);width:auto;top:auto;bottom:calc(var(--safe-b) + 128px);max-height:42vh;transform:translateY(calc(100% + 160px))}
+@media (max-width:860px){
+  .hd{grid-template-columns:1fr auto;row-gap:8px}
+  .transport{grid-column:1/-1;grid-row:2;width:100%}
+  .trow{width:100%}
+  #wave{flex:1;width:auto}
+  .rule{top:calc(var(--safe-t) + 104px)}
+  .title{top:calc(var(--safe-t) + 112px)}
+  .sym{font-size:40px}
+  .panel{display:none}
+  #details{display:block;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + var(--row)*9.6 + 60px);border:1px solid var(--line);background:rgba(12,18,26,.7);border-radius:999px;padding:7px 14px;font:700 10px var(--mono);letter-spacing:.14em;cursor:pointer}
+  #sheetbox{position:absolute;left:var(--gl);right:var(--gr);top:calc(var(--safe-t) + 112px);bottom:var(--sheet-b,240px);overflow-y:auto;background:rgba(6,9,14,.95);backdrop-filter:blur(12px);padding:14px;border:1px solid var(--line);border-radius:12px;z-index:4}
+  #sheetbox .panel{display:block;position:static;width:auto;margin-bottom:18px}
+  .pth .legend,.pth .lg{display:none}
+  .pth .sh{display:inline}
+  .pth{font-size:8px}
+  .ptable{width:calc(100vw - 20px)}
+  .t{padding:1px 2px 0;justify-content:center}
+  .t small{display:none}
+  .t b{font-size:calc(var(--row)*.5)}
   .brand small{display:none}
-  .pill{width:36px;padding:0;justify-content:center}
-  .pill span{display:none}
-  #bFull{display:none}
-  .seg button{padding:7px 11px}
-  #xbar{top:calc(var(--safe-t) + 60px)}
 }
-@media (prefers-reduced-motion:reduce){#dossier,#intro{transition:none}}
+@media (max-width:860px) and (max-height:700px){ .sym{font-size:32px} }
 </style>
 
-<canvas id="gl" aria-label="3D periodic table"></canvas>
-<div class="vig"></div>
-<div class="scrim"></div>
-
-<header class="top">
-  <div class="brand">The Elements <small>Tom Lehrer, 1959</small></div>
-  <div class="ctrls">
-    <div class="seg" role="group" aria-label="Mode">
-      <button id="mSong" aria-pressed="true">Song</button>
-      <button id="mExplore" aria-pressed="false">Explore</button>
+<canvas id="gl" aria-label="3D atom"></canvas>
+<div id="app">
+  <header class="hd">
+    <div class="brand"><b>The Elements</b><small>Music by Tom Lehrer 1959</small></div>
+    <div class="transport">
+      <div class="trow">
+        <button class="pill hit" id="pill" disabled><svg viewBox="0 0 10 10" fill="currentColor" id="pillIcon"><path d="M1 0.5v9l8-4.5z"/></svg><span id="pillTxt">LOADING</span></button>
+        <canvas id="wave" class="hit" aria-label="Song position"></canvas>
+        <span class="tc" id="tc">00:00.00 / 01:26.49</span>
+      </div>
+      <div class="cap" id="cap">Loading the recording</div>
     </div>
-    <button class="pill" id="bInstall" hidden title="Install as an app" aria-label="Install as an app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span>Install</span></button>
-    <button class="icon" id="bSync" title="Sync and audio" aria-label="Sync and audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
-    <button class="icon" id="bFull" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <div class="tools">
+      <button class="inst hit" id="bInstall" hidden title="Install as an app" aria-label="Install as an app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>INSTALL</button>
+      <button class="ib hit" id="bSet" title="Settings and sync" aria-label="Settings and sync"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+      <button class="ib hit" id="bFull" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    </div>
+  </header>
+  <div class="rule"></div>
+
+  <section class="title" aria-live="polite">
+    <div class="zn"><i></i><span id="tz">18</span></div>
+    <div class="sym" id="tsym">Ar</div>
+    <div class="nm" id="tname">ARGON</div>
+    <div class="sub" id="tsub">NOBLE GAS</div>
+  </section>
+
+  <aside class="panel l hit" id="pl">
+    <div class="ph"><span>Atomic essentials</span><span id="vblock"></span></div>
+    <dl class="rows" id="rows"></dl>
+    <p class="fact" id="fact"></p>
+  </aside>
+
+  <aside class="panel r hit" id="pr">
+    <div class="ph"><span>Notable uses</span><span>Utility</span></div>
+    <ol class="uses" id="uses"></ol>
+    <div class="ph"><span>Spectral fingerprint</span><span>380–750 nm</span></div>
+    <canvas id="spec"></canvas>
+    <div class="axis"><span>400nm</span><span>500nm</span><span>600nm</span><span>700nm</span></div>
+    <div class="lam" id="lam"></div>
+  </aside>
+
+  <button id="details" class="hit">DETAILS</button>
+
+  <section class="ptable">
+    <div class="pth"><span class="lg">Periodic table (1–118) · click element to inspect · shift+click to seek song</span><span class="sh">Periodic table · tap an element to inspect</span><span class="legend" id="legend"></span></div>
+    <div class="grid hit" id="grid"></div>
+  </section>
+
+  <div class="pop hit" id="settings" hidden>
+    <h4>Sync and table</h4>
+    <p>Cue times come from aligning each sung element to this recording. Nudge them if the picture feels early or late on your speakers.</p>
+    <label for="lead">Visual lead <span id="leadv">50 ms</span></label>
+    <input type="range" id="lead" min="-250" max="300" step="10" value="50">
+    <div class="row"><button class="btn" id="tapBtn">Re-time by tapping</button><button class="btn" id="resetCues">Restore timings</button></div>
+    <div id="tapinfo"></div>
+    <div class="row"><label class="btn" for="file" style="cursor:pointer;margin:0;text-transform:none;letter-spacing:0;font:600 12px var(--sans);color:var(--ink)">Use another recording</label><input type="file" id="file" accept="audio/*" hidden></div>
+    <hr>
+    <label>Colour the table by</label>
+    <div class="row" id="heat"></div>
+    <div id="heatx"></div>
   </div>
-</header>
-
-<section id="readout" aria-live="polite">
-  <div class="zrow"><b id="rz">—</b><span><i class="dot" id="rdot"></i> <span id="rcat"></span></span></div>
-  <div id="rname">The Elements</div>
-  <dl class="stats">
-    <div><dt>Atomic mass</dt><dd id="rmass">—</dd></div>
-    <div><dt>Electron shells</dt><dd class="shells" id="rsh"></dd></div>
-    <div><dt>Configuration</dt><dd id="rcfg">—</dd></div>
-    <div><dt>Discovered</dt><dd id="ryr">—</dd></div>
-  </dl>
-  <div id="caption"></div>
-</section>
-
-<div id="xbar">
-  <div class="seg" role="group" aria-label="Colour tiles by" id="heat"></div>
-  <div class="ramp" id="ramp"></div>
-  <div id="hint">Drag to orbit, scroll to zoom, click any element.</div>
+  <div class="pop hit" id="ihelp" hidden role="dialog" aria-label="Install help"></div>
+  <div id="update" class="hit" hidden><span>A new version is ready.</span><button id="reload">Reload</button></div>
+  <div id="toast"></div>
 </div>
-
-<aside id="dossier" aria-label="Element details"></aside>
-
-<footer id="dock">
-  <div class="specrow">
-    <div class="spec">
-      <div class="lab"><span id="specLab">Visible emission lines</span><span>380–750 nm</span></div>
-      <canvas id="spec"></canvas>
-    </div>
-    <div class="trail"><span id="trail" style="display:contents"></span><b id="count">0 of 102</b></div>
-  </div>
-  <div class="transport">
-    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
-    <span class="time" id="tnow">0:00</span>
-    <div id="track" aria-label="Song position"><div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="head" id="head"></div></div>
-    <span class="time" id="tdur">1:26</span>
-  </div>
-</footer>
-
-<section id="intro">
-  <div class="card">
-    <h1>The Elements</h1>
-    <p>Tom Lehrer's 1959 patter song names all 102 elements known at the time in under a minute and a half. Each one lights up, builds its atom and shows its real light as he sings it.</p>
-    <div class="btns">
-      <button class="btn pri" id="go" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Play the song</button>
-      <button class="btn sec" id="goX">Explore the table</button>
-    </div>
-    <div class="load" id="load"><span class="bar"><b id="loadbar"></b></span><span id="loadtxt">Loading the recording…</span></div>
-    <div class="legend" id="legend"></div>
-  </div>
-</section>
-
-<div id="sync" hidden>
-  <h4>Sync and audio</h4>
-  <p>Cue times come from aligning each sung element name to this recording. Nudge them if the picture feels early or late on your speakers.</p>
-  <label for="lead">Visual lead <span id="leadv">50 ms</span></label>
-  <input type="range" id="lead" min="-250" max="300" step="10" value="50">
-  <div class="row"><button class="btn sec" id="tapBtn">Re-time by tapping</button><button class="btn sec" id="resetCues">Restore aligned timings</button></div>
-  <div id="tapinfo"></div>
-  <div class="row"><label class="btn sec" for="file" style="cursor:pointer;margin:0">Use another recording</label><input type="file" id="file" accept="audio/*" hidden></div>
-  <p style="margin:0">Timings match the 2000 <i>Remains of Tom Lehrer</i> track. Another recording will need re-timing: start the song, press Re-time, then tap T (or the button) on each element as it is sung.</p>
-</div>
-<div id="ihelp" hidden role="dialog" aria-label="Install help"></div>
-<div id="update" hidden><span>A new version is ready.</span><button id="reload">Reload</button></div>
-<div id="toast"></div>
 
 <script src="lib/three/build/three.min.js"></script>
-<script src="lib/three/examples/js/geometries/RoundedBoxGeometry.js"></script>
-<script src="lib/three/examples/js/controls/OrbitControls.js"></script>
+<script src="lib/three/examples/js/environments/RoomEnvironment.js"></script>
 <script src="lib/three/examples/js/shaders/CopyShader.js"></script>
 <script src="lib/three/examples/js/shaders/LuminosityHighPassShader.js"></script>
 <script src="lib/three/examples/js/postprocessing/EffectComposer.js"></script>
@@ -266,43 +218,43 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
 const lerp = (a,b,t) => a + (b-a)*t;
-const smooth = t => t*t*(3-2*t);
-const fmt = s => { s = Math.max(0, s); return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0'); };
 const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+const tc = s => { s = Math.max(0, s); const m = Math.floor(s/60), r = s - m*60; return String(m).padStart(2,'0') + ':' + r.toFixed(2).padStart(5,'0'); };
 
+/* family colours and labels, matched to the original's legend */
 const CATS = [
-  ['Alkali metal','#ff5d5d'], ['Alkaline earth metal','#ff9b42'], ['Transition metal','#4d8dff'], ['Post-transition metal','#2dd4bf'],
-  ['Metalloid','#a3e635'], ['Reactive nonmetal','#facc15'], ['Halogen','#22d3ee'], ['Noble gas','#8b8cf8'], ['Lanthanide','#f472b6'], ['Actinide','#c084fc']
+  ['Alkali metal','ALKALI','#ff6150'], ['Alkaline earth metal','ALK EARTH','#ffb52e'], ['Transition metal','TRANSITION','#4d7cff'],
+  ['Post-transition metal','POST-TRANS','#2be0b4'], ['Metalloid','METALLOID','#a06bff'], ['Reactive nonmetal','NONMETAL','#38dc7c'],
+  ['Halogen','HALOGEN','#ff4fa3'], ['Noble gas','NOBLE GAS','#36c5ff'], ['Lanthanide','LANTHANIDE','#ff9150'], ['Actinide','ACTINIDE','#ff74b4']
 ];
+const SUBCAT = ['ALKALI METAL','ALKALINE EARTH','TRANSITION METAL','POST-TRANSITION','METALLOID','NONMETAL','HALOGEN','NOBLE GAS','LANTHANIDE','ACTINIDE'];
 const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
 
-/* ---------- wavelength (nm) to colour ---------- */
 function wl2rgb(w){
   let r=0,g=0,b=0;
   if(w<440){ r=-(w-440)/60; b=1; } else if(w<490){ g=(w-440)/50; b=1; } else if(w<510){ g=1; b=-(w-510)/20; }
   else if(w<580){ r=(w-510)/70; g=1; } else if(w<645){ r=1; g=-(w-645)/65; } else { r=1; }
-  let f = w<420 ? .3+.7*(w-380)/40 : w>700 ? .3+.7*(780-w)/80 : 1;
-  f = clamp(f, 0, 1);
+  const f = clamp(w<420 ? .3+.7*(w-380)/40 : w>700 ? .3+.7*(780-w)/80 : 1, 0, 1);
   return [r*f, g*f, b*f];
 }
-const css = a => `rgb(${a.map(v=>Math.round(clamp(v,0,1)*255)).join(',')})`;
+const css = (a,k=1) => `rgb(${a.map(v=>Math.round(clamp(v*k,0,1)*255)).join(',')})`;
 
-let EL = [], CUES = [], ALIGNED = [], BEATS = [], CODA = null;
+let EL = [], CUES = [], ALIGNED = [], CODA = null, WAVE = [], revealOrder = [];
 const byZ = z => EL[z-1];
 
-/* ---------- renderer & scene ---------- */
+/* ---------- renderer ---------- */
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance' });
 renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
 const scene = new THREE.Scene();
-scene.background = lin('#03050a');
-scene.fog = new THREE.FogExp2(lin('#03050a'), 0.012);
-const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 500);
-camera.position.set(0, -6, 60);
-const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+camera.position.set(0, 0, 12);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new THREE.RoomEnvironment(), 0.03).texture;
+const rt = new THREE.WebGLRenderTarget(16, 16, { type:THREE.HalfFloatType, samples:4 });
 const composer = new THREE.EffectComposer(renderer, rt);
 composer.addPass(new THREE.RenderPass(scene, camera));
-const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256,256), 0.85, 0.5, 0.76);
+const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256,256), 0.6, 0.5, 0.92);
 composer.addPass(bloom);
 [bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical].forEach(r => { r.texture.type = THREE.HalfFloatType; });
 composer.addPass(new THREE.ShaderPass({
@@ -310,590 +262,370 @@ composer.addPass(new THREE.ShaderPass({
   vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
   fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv;
     float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
-    void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 s = mix(c.rgb*12.92, 1.055*pow(max(c.rgb,0.), vec3(1./2.4)) - .055, step(.0031308, c.rgb));
+    vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14), 0., 1.); }
+    void main(){ vec3 c = aces(texture2D(tDiffuse, vUv).rgb * 1.05);
+      vec3 s = mix(c*12.92, 1.055*pow(c, vec3(1./2.4)) - .055, step(.0031308, c));
       s += (h(gl_FragCoord.xy) + h(gl_FragCoord.yx + 3.7) - 1.0) / 255.0; gl_FragColor = vec4(s, 1.); }`
 }));
-scene.add(new THREE.AmbientLight(0xffffff, 0.35));
-const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-4, 6, 8); scene.add(key);
-const atomLight = new THREE.PointLight(0xffffff, 1.4, 12, 2); scene.add(atomLight);
+scene.add(new THREE.AmbientLight(0xffffff, 0.25));
+const key = new THREE.DirectionalLight(0xffffff, 0.9); key.position.set(-3, 5, 6); scene.add(key);
+const tint = new THREE.PointLight(0xffffff, 1.1, 14, 2); tint.position.set(0, 0, 3); scene.add(tint);
 
-const controls = new THREE.OrbitControls(camera, canvas);
-controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 4; controls.maxDistance = 90; controls.enabled = false;
+/* full-screen background: the element's colour as a soft wash behind the atom */
+const bgU = { uCol:{ value:lin('#36c5ff') }, uC:{ value:new THREE.Vector2(0, 0) }, uAsp:{ value:1 } };
+const bg = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+  uniforms:bgU, depthTest:false, depthWrite:false,
+  vertexShader:`varying vec2 vP; void main(){ vP = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`,
+  fragmentShader:`uniform vec3 uCol; uniform vec2 uC; uniform float uAsp; varying vec2 vP;
+    void main(){ vec2 d = (vP - uC) * vec2(uAsp, 1.0); float r = length(d);
+      vec3 base = vec3(0.0016, 0.0026, 0.0040);
+      vec3 col = base + uCol * (0.07*exp(-r*r*1.4) + 0.028*exp(-r*r*0.3));
+      float v = smoothstep(1.6, 0.4, length(vP*vec2(1.0, 1.15))); col *= mix(0.55, 1.0, v);
+      gl_FragColor = vec4(col, 1.0); }`
+}));
+bg.frustumCulled = false; bg.renderOrder = -10; scene.add(bg);
 
-/* ---------- layout ---------- */
-const PITCH = 1.16;
-function tilePos(e, out = new THREE.Vector3()){
-  const fb = e.y >= 9 ? 0.55 : 0;
-  return out.set((e.x - 9.5) * PITCH, (4.6 - e.y) * PITCH - fb, 0);
-}
-const TABLE_C = new THREE.Vector3(0, -1.25, 0);
+/* ---------- atom construction ---------- */
+const GEO = {
+  sphere: new THREE.SphereGeometry(1, 48, 32),
+  ball: new THREE.SphereGeometry(1, 20, 14),
+  capsule: new THREE.CapsuleGeometry(0.42, 1.95, 16, 40),
+  core: new THREE.CapsuleGeometry(0.05, 1.95, 6, 10),
+  ringThin: new THREE.TorusGeometry(1, 0.011, 8, 240),
+  ringBright: new THREE.TorusGeometry(1, 0.021, 12, 260),
+};
+const glassVS = `varying vec3 vN; varying vec3 vV; void main(){ vec4 wp = modelMatrix*vec4(position,1.); vN = normalize(mat3(modelMatrix)*normal); vV = normalize(cameraPosition - wp.xyz); gl_Position = projectionMatrix*viewMatrix*wp; }`;
+const glassFS = `uniform vec3 uCol; uniform float uA; varying vec3 vN; varying vec3 vV;
+  void main(){ vec3 N = normalize(vN), V = normalize(vV); if(!gl_FrontFacing) N = -N;
+    float nv = clamp(abs(dot(N,V)), 0., 1.), fr = pow(1. - nv, 2.2);
+    vec3 L = normalize(vec3(-.45, .8, .55)), H = normalize(L + V); float sp = pow(max(dot(N,H), 0.), 70.);
+    float wrap = 0.5 + 0.5*dot(N, L);
+    vec3 c = uCol * (0.42 + 0.35*wrap + 1.1*fr) + vec3(1.) * sp * 1.4;
+    gl_FragColor = vec4(c, (0.4 + 0.5*fr + sp*0.8) * uA); }`;
+function glassMat(col){ return new THREE.ShaderMaterial({ uniforms:{ uCol:{ value:col.clone() }, uA:{ value:1 } }, vertexShader:glassVS, fragmentShader:glassFS, transparent:true, depthWrite:false, side:THREE.DoubleSide }); }
+const beadMat = new THREE.MeshPhysicalMaterial({ color:0xc9d2e0, roughness:0.28, metalness:0.0, clearcoat:0.6, clearcoatRoughness:0.15, envMapIntensity:0.4 });
+const nucMat = new THREE.MeshPhysicalMaterial({ color:0xffffff, roughness:0.25, clearcoat:0.7, clearcoatRoughness:0.12, envMapIntensity:0.5, emissive:0x000000 });
+const hash = n => { const x = Math.sin(n*127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const SHELL_TILT = [[1.15,0.35],[0.42,1.25],[1.75,2.05],[0.95,2.75],[1.42,0.95],[0.22,1.85],[2.2,0.62]];
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _e = new THREE.Euler();
 
-/* ---------- tile atlas ---------- */
-const CELL = 256, GC = 12, GR = 10;
-function buildAtlas(){
-  const c = document.createElement('canvas'); c.width = CELL*GC; c.height = CELL*GR;
-  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0,0,c.width,c.height);
-  g.globalCompositeOperation = 'lighter'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-  const F = '"Google Sans",Figtree,system-ui,sans-serif';
-  EL.forEach((e,i) => {
-    const x0 = (i%GC)*CELL, y0 = Math.floor(i/GC)*CELL;
-    const gr = g.createLinearGradient(x0, y0, x0+CELL, y0+CELL);
-    gr.addColorStop(0, 'rgb(0,0,150)'); gr.addColorStop(1, 'rgb(0,0,10)');
-    g.fillStyle = gr; rr(g, x0+12, y0+12, CELL-24, CELL-24, 26); g.fill();
-    g.strokeStyle = 'rgb(0,255,0)'; g.lineWidth = 7; rr(g, x0+14, y0+14, CELL-28, CELL-28, 24); g.stroke();
-    g.fillStyle = 'rgb(200,0,0)'; g.font = `600 34px ${F}`; g.textAlign = 'left'; g.fillText(e.z, x0+34, y0+64);
-    g.textAlign = 'center'; g.fillStyle = 'rgb(255,0,0)'; g.font = `800 ${e.s.length>2?84:104}px ${F}`; g.fillText(e.s, x0+CELL/2, y0+160);
-    g.fillStyle = 'rgb(165,0,0)'; let fs = 25; g.font = `600 ${fs}px ${F}`;
-    while(g.measureText(e.n).width > CELL-50 && fs > 14){ fs--; g.font = `600 ${fs}px ${F}`; }
-    g.fillText(e.n, x0+CELL/2, y0+196);
-    g.fillStyle = 'rgb(110,0,0)'; g.font = `500 21px ${F}`; g.fillText(e.m ? (e.m >= 100 ? e.m.toFixed(2) : e.m.toFixed(3)).replace(/\.?0+$/,'') : '', x0+CELL/2, y0+226);
-  });
-  const t = new THREE.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
-  return t;
-}
-function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
-
-/* ---------- tiles (one instanced mesh, custom glass shader) ---------- */
-let tiles, aCol, aState, tileBase = [], tileS = [];
-const TILE_D = 0.16;
-function buildTiles(atlas){
-  const geo = new THREE.RoundedBoxGeometry(1, 1, TILE_D, 3, 0.08);
-  const N = EL.length;
-  const cell = new Float32Array(N*2); aCol = new THREE.InstancedBufferAttribute(new Float32Array(N*3), 3); aState = new THREE.InstancedBufferAttribute(new Float32Array(N*4), 4);
-  aCol.setUsage(THREE.DynamicDrawUsage); aState.setUsage(THREE.DynamicDrawUsage);
-  EL.forEach((e,i) => { cell[i*2] = i%GC; cell[i*2+1] = Math.floor(i/GC); });
-  geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2));
-  geo.setAttribute('aCol', aCol); geo.setAttribute('aState', aState);
-  const mat = new THREE.ShaderMaterial({
-    transparent: true,
-    uniforms: { uAtlas:{ value: atlas }, uGrid:{ value: new THREE.Vector2(GC, GR) }, uFog:{ value: scene.background } },
-    vertexShader: `
-      attribute vec2 aCell; attribute vec3 aCol; attribute vec4 aState;
-      varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vCol; varying vec4 vS; varying vec2 vCell; varying float vFront; varying float vDepth;
-      void main(){
-        vUv = uv; vCol = aCol; vS = aState; vCell = aCell; vFront = normal.z;
-        vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
-        vN = normalize(mat3(modelMatrix * instanceMatrix) * normal);
-        vV = normalize(cameraPosition - wp.xyz);
-        vec4 mv = viewMatrix * wp; vDepth = -mv.z;
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      uniform sampler2D uAtlas; uniform vec2 uGrid; uniform vec3 uFog;
-      varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vCol; varying vec4 vS; varying vec2 vCell; varying float vFront; varying float vDepth;
-      void main(){
-        float glow = vS.x, lit = vS.y, ghost = vS.z, hov = vS.w;
-        float fres = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 3.0);
-        vec3 body = vec3(0.010, 0.013, 0.026);
-        float edge = 0.10 + 0.42*lit + 2.4*glow + 0.5*hov;
-        vec3 col;
-        if(vFront > 0.92){
-          vec2 cuv = vec2((vCell.x + vUv.x) / uGrid.x, 1.0 - (vCell.y + 1.0 - vUv.y) / uGrid.y);
-          vec3 m = texture2D(uAtlas, cuv).rgb;
-          col = body + vCol * m.b * (0.02 + 0.16*lit + 0.9*glow);
-          col += vCol * m.g * edge;
-          col += vec3(1.0) * m.r * (0.16 + 0.42*lit + 0.3*glow + 0.3*hov);
-        } else {
-          col = body * 1.6 + vCol * (0.035 + 0.12*lit + 0.9*glow);
-        }
-        col += vCol * fres * (0.05 + 0.2*lit + 0.9*glow);
-        float fogf = 1.0 - exp(-pow(0.012 * vDepth, 2.0));
-        col = mix(col, uFog, fogf);
-        gl_FragColor = vec4(col, 1.0 - ghost * 0.86);
-      }`
-  });
-  tiles = new THREE.InstancedMesh(geo, mat, N);
-  tiles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-  EL.forEach((e,i) => { tileBase.push(tilePos(e)); tileS.push({ glow:0, lit:0, ghost:0, hov:0, lift:0, ext:0, wave:0, pop:0 }); });
-  scene.add(tiles);
-}
-
-/* ---------- backdrop glow (the active element's light) ---------- */
-const glowMat = new THREE.ShaderMaterial({
-  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-  uniforms:{ uP:{ value:new THREE.Vector2() }, uC:{ value:new THREE.Color(0,0,0) }, uI:{ value:0 } },
-  vertexShader:`varying vec2 vP; void main(){ vP = (modelMatrix*vec4(position,1.)).xy; gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`,
-  fragmentShader:`uniform vec2 uP; uniform vec3 uC; uniform float uI; varying vec2 vP;
-    void main(){ float d = length(vP-uP); float g = exp(-d*d/7.0)*0.55 + exp(-d*d/40.0)*0.16; float base = exp(-dot(vP,vP)/500.0)*0.03;
-      gl_FragColor = vec4(uC*g*uI + vec3(0.12,0.16,0.35)*base, 1.0); }`
-});
-const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(160, 110), glowMat); backdrop.position.z = -2.2; scene.add(backdrop);
-
-/* ---------- dust ---------- */
-const dust = (() => {
-  const n = 1400, p = new Float32Array(n*3); let s = 7;
-  const rnd = () => (s = s*16807 % 2147483647) / 2147483647;
-  for(let i=0;i<n;i++){ p[i*3] = (rnd()-.5)*90; p[i*3+1] = (rnd()-.5)*60; p[i*3+2] = -30 + rnd()*48; }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p,3));
-  const m = new THREE.PointsMaterial({ size:0.06, color:lin('#8ea6ff'), transparent:true, opacity:0.35, depthWrite:false, blending:THREE.AdditiveBlending });
-  const pts = new THREE.Points(g, m); scene.add(pts); return pts;
-})();
-
-/* ---------- atom ---------- */
-const atom = new THREE.Group(); scene.add(atom);
-const spin = new THREE.Group(); atom.add(spin);
-const NMAX = 300, EMAX = 120;
-const nuc = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 18, 14), new THREE.MeshStandardMaterial({ roughness:0.38, metalness:0.05 }), NMAX);
-nuc.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NMAX*3), 3);
-spin.add(nuc);
-const PROTON = lin('#ff5b4d'), NEUTRON = lin('#9fb0d6');
-const rings = [], ringQ = [];
-const TILT = [[1.25,0.15],[0.45,1.05],[1.95,0.55],[0.95,2.2],[1.55,2.95],[0.25,0.45],[2.45,1.65]];
-for(let k=0;k<7;k++){
-  const m = new THREE.ShaderMaterial({
-    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-    uniforms:{ uPhase:{value:0}, uCount:{value:1}, uA:{value:0}, uC:{value:new THREE.Color(1,1,1)} },
-    vertexShader:`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader:`uniform float uPhase, uCount, uA; uniform vec3 uC; varying vec3 vP;
-      void main(){ float th = atan(vP.y, vP.x); float f = fract((th - uPhase) / 6.2831853 * uCount);
-        float tail = pow(f, 7.0); gl_FragColor = vec4(uC * (0.32 + 1.8*tail) * uA, 1.0); }`
-  });
-  const r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.0085, 6, 360), m);
-  r.rotation.set(TILT[k][0], TILT[k][1], 0); spin.add(r); rings.push(r);
-  r.updateMatrix(); ringQ.push(new THREE.Quaternion().setFromEuler(r.rotation));
-}
-const eMat = new THREE.MeshBasicMaterial({ color:new THREE.Color(3,3,3) });
-const elec = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 10), eMat, EMAX);
-elec.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(EMAX*3), 3);
-spin.add(elec);
-const A = { el:null, shells:[], radii:[], omega:[], phase:[], scale:1, pop:1, born:0, col:new THREE.Color(1,1,1), hue:new THREE.Color(1,1,1), nN:0, alpha:0, pos:new THREE.Vector3(), tPos:new THREE.Vector3() };
-const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
-
-function emissionColor(e){
-  if(!e.sp || !e.sp.length) return lin(CATS[e.c][1]);
-  let r=0,g=0,b=0;
-  e.sp.forEach(([w,i]) => { const c = wl2rgb(w); const k = i*i; r += c[0]*k; g += c[1]*k; b += c[2]*k; });
-  const mx = Math.max(r,g,b) || 1; const c = new THREE.Color(r/mx, g/mx, b/mx);
-  const hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, Math.min(1, hsl.s*1.15 + .1), 0.55);
-  return c.convertSRGBToLinear();
-}
-function rngFor(seed){ let s = seed*9301 + 49297; return () => (s = s*16807 % 2147483647) / 2147483647; }
-function setAtom(e){
-  if(A.el === e) return;
-  A.el = e; A.born = simNow; A.pop = 0;
-  A.shells = e.sh.slice(); A.hue.copy(emissionColor(e));
-  const N = Math.min(NMAX, Math.max(1, e.iso || Math.round(e.m || e.z*2)));
-  const Z = e.z, rn = 0.085, R = rn * 1.18 * Math.cbrt(N);
-  const rnd = rngFor(e.z); const kinds = []; for(let i=0;i<N;i++) kinds.push(i < Z ? 1 : 0);
-  for(let i=N-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [kinds[i],kinds[j]] = [kinds[j],kinds[i]]; }
-  for(let i=0;i<N;i++){
-    const r = N === 1 ? 0 : R * Math.cbrt((i+0.5)/N); const di = (i*7919) % N;
-    const y = 1 - 2*(di+0.5)/N, rr = Math.sqrt(1-y*y), th = di * 2.39996323;
+function buildAtom(e){
+  const col = lin(CATS[e.c][2]);
+  const g = new THREE.Group(); const mats = [];
+  const gm = () => { const m = glassMat(col); mats.push(m); return m; };
+  const [ns, np, nd, nf] = e.oc || [0,0,0,0];
+  /* valence orbitals as glass */
+  const orb = new THREE.Group(); g.add(orb);
+  const addCapsule = (dir, scale = 1) => {
+    const cap = new THREE.Mesh(GEO.capsule, gm()); const core = new THREE.Mesh(GEO.core, new THREE.MeshBasicMaterial({ color:col.clone().lerp(new THREE.Color(1,1,1), 0.7).multiplyScalar(1.5), transparent:true }));
+    mats.push(core.material);
+    [cap, core].forEach(m => { m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), dir.clone().normalize()); m.scale.setScalar(scale); orb.add(m); });
+  };
+  const addLobe = (dir, dist, sx, sl) => {
+    const m = new THREE.Mesh(GEO.sphere, gm()); const d = dir.clone().normalize();
+    m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d); m.scale.set(sx, sl, sx); m.position.copy(d.multiplyScalar(dist)); orb.add(m);
+  };
+  const addSphere = (r) => { const m = new THREE.Mesh(GEO.sphere, gm()); m.scale.setScalar(r); orb.add(m); };
+  const AX = [new THREE.Vector3(0,1,0), new THREE.Vector3(1,0,0), new THREE.Vector3(0,0,1)];
+  if(e.b === 's' || e.z === 2){ addSphere(e.z <= 2 ? 1.0 : 1.12); addSphere(0.55); }
+  else if(e.b === 'p'){ const n = clamp(np, 1, 3); for(let i=0;i<n;i++) addCapsule(AX[i]); }
+  else if(e.b === 'd'){
+    addSphere(0.62);
+    const m = clamp(Math.ceil(nd/2), 1, 5);
+    const sets = [
+      () => { addCapsule(AX[0], 0.82); const t = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.16, 16, 64), gm()); t.rotation.x = Math.PI/2; orb.add(t); t.userData.own = true; },
+      () => { for(let k=0;k<4;k++){ const a = Math.PI/4 + k*Math.PI/2; addLobe(new THREE.Vector3(Math.cos(a), Math.sin(a), 0), 0.78, 0.36, 0.62); } },
+      () => { for(let k=0;k<4;k++){ const a = Math.PI/4 + k*Math.PI/2; addLobe(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 0.78, 0.36, 0.62); } },
+      () => { for(let k=0;k<4;k++){ const a = Math.PI/4 + k*Math.PI/2; addLobe(new THREE.Vector3(0, Math.cos(a), Math.sin(a)), 0.78, 0.36, 0.62); } },
+      () => { for(let k=0;k<4;k++){ const a = k*Math.PI/2; addLobe(new THREE.Vector3(Math.cos(a), 0, Math.sin(a)), 0.82, 0.34, 0.6); } },
+    ];
+    for(let i=0;i<m;i++) sets[i]();
+  } else {
+    addSphere(0.66);
+    const lobes = clamp(Math.round(nf/14*8), 2, 8);
+    const diag = [[1,1,1],[-1,-1,-1],[1,-1,-1],[-1,1,1],[-1,1,-1],[1,-1,1],[-1,-1,1],[1,1,-1]];
+    for(let i=0;i<lobes;i++) addLobe(new THREE.Vector3(...diag[i]), 0.86, 0.3, 0.6);
+    if(nf >= 10) for(let i=0;i<3;i++) addCapsule(AX[i], 0.7);
+  }
+  /* nucleus */
+  const A = Math.max(1, e.iso || Math.round(e.m || e.z*2));
+  const nN = e.z === 1 ? 1 : clamp(Math.round(Math.cbrt(A) * 4.2), 4, 34);
+  const nuc = new THREE.InstancedMesh(GEO.ball, nucMat, nN);
+  nuc.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(nN*3), 3);
+  const rn = e.z === 1 ? 0.22 : 0.13, R = rn * 1.05 * Math.cbrt(nN);
+  const pCol = col.clone().lerp(new THREE.Color(1,1,1), 0.3), nCol = new THREE.Color(0.9, 0.93, 1.0);
+  for(let i=0;i<nN;i++){
+    const r = nN === 1 ? 0 : R * Math.cbrt((i+0.5)/nN), di = (i*7919) % nN;
+    const y = 1 - 2*(di+0.5)/nN, rr = Math.sqrt(Math.max(0,1-y*y)), th = di*2.39996323;
     _v.set(Math.cos(th)*rr*r, y*r, Math.sin(th)*rr*r);
     _m.compose(_v, _q.identity(), _s.setScalar(rn)); nuc.setMatrixAt(i, _m);
-    nuc.setColorAt(i, kinds[i] ? PROTON : NEUTRON);
+    nuc.setColorAt(i, (i*5 + e.z) % 3 === 0 ? nCol : pCol);
   }
-  nuc.count = N; nuc.instanceMatrix.needsUpdate = true; nuc.instanceColor.needsUpdate = true;
-  const n = A.shells.length, r1 = R + 0.34, gap = 0.3;
-  A.radii = A.shells.map((_,k) => r1 + k*gap);
-  A.omega = A.radii.map(r => 2.4 / Math.pow(r, 1.5));
-  A.phase = A.shells.map((_,k) => rnd()*6.283);
-  const outer = A.radii[n-1];
-  A.scale = (1.5 + n*0.1) / outer;
-  rings.forEach((r,k) => { r.visible = k < n; if(k<n){ r.scale.setScalar(A.radii[k]); r.material.uniforms.uCount.value = A.shells[k]; r.material.uniforms.uC.value.copy(A.hue); } });
-  let c = 0; for(let k=0;k<n;k++) c += A.shells[k]; elec.count = Math.min(EMAX, c);
-  const ec = _c.copy(A.hue).lerp(new THREE.Color(1,1,1), 0.5).multiplyScalar(1.3 * clamp(Math.sqrt(30 / Math.max(1, e.z)), 0.6, 1));
-  for(let i=0;i<elec.count;i++) elec.setColorAt(i, ec); elec.instanceColor.needsUpdate = true;
-  atomLight.color.copy(A.hue);
-  burst(e);
-}
-function updateAtom(dt, now){
-  if(!A.el) return;
-  A.pop = Math.min(1, A.pop + dt / 0.32);
-  const p = A.pop, back = 1 + 2.2*Math.pow(p-1,3) + 1.2*Math.pow(p-1,2);
-  const s = A.scale * (0.55 + 0.45*clamp(back,0,1.2)) * A.alpha;
-  A.pos.lerp(A.tPos, 1 - Math.exp(-dt*14));
-  atom.position.copy(A.pos); atom.scale.setScalar(Math.max(0.0001, s));
-  atomLight.position.copy(A.pos); atomLight.intensity = 1.6 * A.alpha;
-  spin.rotation.y += dt*0.22; spin.rotation.x = Math.sin(now*0.3)*0.12;
-  let idx = 0; const n = A.shells.length, eSize = 0.03;
+  g.add(nuc);
+  /* electron shells */
+  const shells = e.sh, n = shells.length;
+  const rings = [];
+  const total = shells.reduce((a,b)=>a+b,0);
+  const beads = new THREE.InstancedMesh(GEO.ball, beadMat, Math.max(1,total));
   for(let k=0;k<n;k++){
-    A.phase[k] += A.omega[k]*dt;
-    const ring = rings[k], u = ring.material.uniforms, cnt = A.shells[k];
-    const appear = clamp((p*1.4 - k*0.07), 0, 1);
-    u.uPhase.value = A.phase[k]; u.uA.value = (k === n-1 ? 1.0 : 0.62) * appear * A.alpha;
-    for(let j=0;j<cnt && idx<EMAX;j++,idx++){
-      const th = A.phase[k] + j*6.2831853/cnt, r = A.radii[k] * lerp(0.4, 1, smooth(appear));
-      _v.set(Math.cos(th)*r, Math.sin(th)*r, 0).applyQuaternion(ringQ[k]);
-      _m.compose(_v, _q.identity(), _s.setScalar(eSize * (k === n-1 ? 1.25 : 1) * appear)); elec.setMatrixAt(idx, _m);
-    }
+    const outer = k === n-1;
+    const r = n === 1 ? 2.05 : lerp(1.0, 2.12, k/(n-1));
+    const ring = new THREE.Mesh(outer ? GEO.ringBright : GEO.ringThin, outer ? new THREE.MeshBasicMaterial({ color:col.clone().multiplyScalar(1.7), transparent:true, opacity:1 })
+      : new THREE.MeshStandardMaterial({ color:col, emissive:col, emissiveIntensity:0.55, roughness:0.3, metalness:0.1, transparent:true, opacity:0.85 }));
+    mats.push(ring.material);
+    if(outer){ _e.set(0.3 + hash(e.z)*1.1, hash(e.z+7)*0.8 - 0.4, 0); }
+    else { const t = SHELL_TILT[(k + e.z) % 7]; _e.set(t[0], t[1], 0); }
+    ring.quaternion.setFromEuler(_e); ring.scale.setScalar(r);
+    g.add(ring);
+    rings.push({ r, q:ring.quaternion.clone(), n:shells[k], ph:hash(e.z*3+k)*6.283, w:(outer ? 0.55 : 0.8) / Math.pow(r, 1.15) * (k % 2 ? -1 : 1), size: outer ? 0.11 : (shells[k] > 18 ? 0.068 : 0.082) });
   }
-  elec.instanceMatrix.needsUpdate = true;
+  g.add(beads);
+  return { g, orb, beads, rings, mats, col, e, born:-1, dying:-1, a:0 };
+}
+function disposeAtom(at){ at.mats.forEach(m => m.dispose()); at.g.traverse(o => { if(o.userData.own && o.geometry) o.geometry.dispose(); if(o.isInstancedMesh) o.dispose(); }); stage.remove(at.root); }
+
+const stage = new THREE.Group(); scene.add(stage);
+const spin = { q:new THREE.Quaternion(), vx:0, vy:0, auto:0 };
+let atoms = [], current = null;
+function showAtom(e, now){
+  if(current && current.e === e) return;
+  if(current){ current.dying = now; }
+  const at = buildAtom(e); at.born = now; at.root = new THREE.Group(); at.root.add(at.g); stage.add(at.root);
+  atoms.push(at); current = at;
+  bgTarget.copy(at.col); tint.color.copy(at.col);
+}
+const bgTarget = lin('#36c5ff');
+function updateAtoms(now, dt){
+  spin.auto += dt * 0.32;
+  if(!drag.on){ spin.vx *= Math.exp(-dt*2.5); spin.vy *= Math.exp(-dt*2.5); }
+  _q.setFromEuler(_e.set(spin.vx*dt, spin.vy*dt, 0)); spin.q.premultiply(_q);
+  const autoQ = new THREE.Quaternion().setFromEuler(_e.set(0.18*Math.sin(now*0.23), spin.auto, 0.06*Math.sin(now*0.31)));
+  stage.quaternion.copy(spin.q).multiply(autoQ);
+  atoms = atoms.filter(at => {
+    let s, a;
+    if(at.dying >= 0){ const k = clamp((now - at.dying)/0.16, 0, 1); a = 1 - k; s = 1 - 0.12*k; if(k >= 1){ disposeAtom(at); return false; } }
+    else { const k = clamp((now - at.born)/0.34, 0, 1); const b = 1 + 2.3*Math.pow(k-1,3) + 1.3*Math.pow(k-1,2); s = 0.8 + 0.2*clamp(b, 0, 1.15); a = clamp((now - at.born)/0.12, 0, 1); }
+    at.root.scale.setScalar(s);
+    at.mats.forEach(m => { if(m.uniforms) m.uniforms.uA.value = a; else m.opacity = a * (m.userData.base ?? (m.userData.base = m.opacity)); });
+    at.beads.visible = at.g.children[1].visible = a > 0.05;
+    at.orb.rotation.y = now * 0.15; at.orb.rotation.x = Math.sin(now*0.2) * 0.2;
+    let idx = 0;
+    at.rings.forEach(r => {
+      r.ph += r.w * dt;
+      for(let j=0;j<r.n;j++,idx++){
+        const th = r.ph + j*6.2831853/r.n;
+        _v.set(Math.cos(th)*r.r, Math.sin(th)*r.r, 0).applyQuaternion(r.q);
+        _m.compose(_v, _q.identity(), _s.setScalar(r.size * a)); at.beads.setMatrixAt(idx, _m);
+      }
+    });
+    at.beads.instanceMatrix.needsUpdate = true;
+    return true;
+  });
+  bgU.uCol.value.lerp(bgTarget, 1 - Math.exp(-dt*7));
 }
 
-/* ---------- photon burst ---------- */
-const PMAX = 900;
-const photons = (() => {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PMAX*3),3));
-  g.setAttribute('aVel', new THREE.BufferAttribute(new Float32Array(PMAX*3),3));
-  g.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(PMAX*3),3));
-  g.setAttribute('aBorn', new THREE.BufferAttribute(new Float32Array(PMAX).fill(-99),1));
-  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{ uT:{value:0}, uPx:{value:1} },
-    vertexShader:`attribute vec3 aVel; attribute vec3 aCol; attribute float aBorn; uniform float uT, uPx; varying vec3 vC; varying float vA;
-      void main(){ float age = uT - aBorn; vA = age < 0. || age > 1.1 ? 0. : (1.0 - age/1.1); vec3 p = position + aVel * (age - 0.35*age*age);
-        vC = aCol; vec4 mv = modelViewMatrix * vec4(p,1.); gl_PointSize = vA > 0. ? max(1.5, uPx * 0.085 * (0.5+vA) / -mv.z) : 0.; gl_Position = projectionMatrix*mv; }`,
-    fragmentShader:`varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord-.5; float k = exp(-dot(d,d)*18.); gl_FragColor = vec4(vC*k*vA*1.5,1.); }` });
-  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return pts;
-})();
-let pHead = 0;
-function burst(e){
-  if(!e.sp || !e.sp.length || A.alpha < .3) return;
-  const g = photons.geometry, P = g.attributes.position, V = g.attributes.aVel, C = g.attributes.aCol, B = g.attributes.aBorn;
-  const now = simNow, n = 30 + e.sp.length*3, rnd = rngFor(e.z*31 + Math.floor(now*10));
-  const tot = e.sp.reduce((s,l)=>s+l[1],0);
-  for(let i=0;i<n;i++){
-    let pick = rnd()*tot, L = e.sp[0]; for(const l of e.sp){ pick -= l[1]; if(pick<=0){ L = l; break; } }
-    const c = wl2rgb(L[0]); _c.setRGB(c[0],c[1],c[2]).convertSRGBToLinear();
-    const u = rnd()*2-1, th = rnd()*6.283, rr = Math.sqrt(1-u*u), sp = 1.6 + rnd()*2.8;
-    P.setXYZ(pHead, A.tPos.x, A.tPos.y, A.tPos.z); V.setXYZ(pHead, Math.cos(th)*rr*sp, u*sp, Math.sin(th)*rr*sp*0.6 + 0.4);
-    C.setXYZ(pHead, _c.r, _c.g, _c.b); B.setX(pHead, now + rnd()*0.08);
-    pHead = (pHead + 1) % PMAX;
-  }
-  P.needsUpdate = V.needsUpdate = C.needsUpdate = B.needsUpdate = true;
+/* drag to turn the atom */
+const drag = { on:false, x:0, y:0, t:0 };
+canvas.addEventListener('pointerdown', ev => { drag.on = true; drag.x = ev.clientX; drag.y = ev.clientY; drag.t = performance.now(); canvas.setPointerCapture(ev.pointerId); });
+canvas.addEventListener('pointermove', ev => {
+  if(!drag.on) return; const now = performance.now(), dt = Math.max(1, now - drag.t) / 1000;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; drag.x = ev.clientX; drag.y = ev.clientY; drag.t = now;
+  spin.vy = dx * 0.006 / dt; spin.vx = dy * 0.006 / dt;
+  _q.setFromEuler(_e.set(dy*0.006, dx*0.006, 0)); spin.q.premultiply(_q);
+});
+canvas.addEventListener('pointerup', () => { drag.on = false; });
+
+/* ---------- layout: keep the atom centred between the title and the table ---------- */
+let atomY = 0;
+function layout(){
+  const W = innerWidth, H = innerHeight;
+  renderer.setSize(W, H, false); composer.setSize(W, H); bloom.resolution.set(W/2, H/2);
+  camera.aspect = W/H;
+  const narrow = W <= 860, ptTop = $('.ptable').getBoundingClientRect().top;
+  if(narrow){ $('#details').style.bottom = (H - ptTop + 8) + 'px'; document.documentElement.style.setProperty('--sheet-b', (H - ptTop + 48) + 'px'); }
+  const top = $('.title').getBoundingClientRect().bottom + 6, bot = ptTop - (narrow ? 46 : 10);
+  const sideRoom = narrow ? (W - 24) * 0.86 : W - 2 * ($('#pl').getBoundingClientRect().width + 40);
+  const D = Math.max(120, Math.min((bot - top) * 1.13, sideRoom));
+  atomY = (top + bot) / 2 + (bot - top) * 0.035;
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), R = 2.32;
+  camera.position.set(0, 0, R * H / (D * t));
+  camera.setViewOffset(W, H, 0, H/2 - atomY, W, H);
+  camera.updateProjectionMatrix();
+  bgU.uC.value.set(0, 1 - 2*atomY/H); bgU.uAsp.value = W/H;
+  drawSpectrum(shown); drawWave(true);
 }
 
-/* ---------- audio & clock ---------- */
+/* ---------- audio, cues, state ---------- */
 const audio = new Audio(); audio.preload = 'auto';
-let lead = store.get('e3d.lead', 50) / 1000, dur = 86.49, songEnded = false;
-const mode = { m:'intro', sel:null, finaleAt:-1 };
+let lead = store.get('e3d.lead', 50) / 1000, dur = 86.49, ended = false;
+let inspect = null, shown = null;
 function songTime(){ return (window.__T != null ? window.__T : audio.currentTime) + lead; }
-function playing(){ return window.__T != null ? true : !audio.paused; }
-
 function cueIndex(t){ let lo = 0, hi = CUES.length-1, r = -1; while(lo<=hi){ const mid = (lo+hi)>>1; if(CUES[mid].t <= t){ r = mid; lo = mid+1; } else hi = mid-1; } return r; }
-let revealOrder = [];
-
-/* ---------- camera director ---------- */
-const cam = { p:new THREE.Vector3(0,-6,60), vp:new THREE.Vector3(), t:new THREE.Vector3(0,0,0), vt:new THREE.Vector3(), look:new THREE.Vector3() };
-const want = { p:new THREE.Vector3(), t:new THREE.Vector3(), wp:3.2, wt:4.5 };
-function spring(x, v, xt, w, dt){
-  const f = 1 + 2*dt*w, oo = w*w, hoo = dt*oo, hhoo = dt*hoo, det = 1/(f + hhoo);
-  const nx = (f*x + dt*v + hhoo*xt) * det, nv = (v + hoo*(xt - x)) * det; return [nx, nv];
-}
-function springV(a, va, b, w, dt){ for(const k of ['x','y','z']){ const r = spring(a[k], va[k], b[k], w, dt); a[k] = r[0]; va[k] = r[1]; } }
-function aspect(){ return innerWidth / innerHeight; }
-function overviewDist(){ const a = aspect(), tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)); return Math.max(24, (21*1.12/2) / (tf*a), (12.8*1.15/2)/tf); }
-function closeMul(){ const a = aspect(); return a < 1.1 ? Math.max(1, 1.0/a) : 1; }
-function sph(target, d, az, el, out){ return out.set(target.x + d*Math.sin(az)*Math.cos(el), target.y + d*Math.sin(el), target.z + d*Math.cos(az)*Math.cos(el)); }
-const tmpT = new THREE.Vector3();
-function atomSpot(e, out){ tilePos(e, out); return out.add(new THREE.Vector3(0, 1.45, 1.9)); }
-
-function director(t, dt, now){
-  const portrait = aspect() < 1.1;
-  if(mode.m === 'explore'){
-    if(mode.flying){
-      springV(cam.p, cam.vp, want.p, 3.6, dt); springV(cam.t, cam.vt, want.t, 4.6, dt);
-      camera.position.copy(cam.p); controls.target.copy(cam.t); camera.lookAt(cam.t);
-      if(cam.p.distanceTo(want.p) < 0.05 && cam.vp.length() < 0.05){ mode.flying = false; controls.enabled = true; }
-    } else { controls.update(); cam.p.copy(camera.position); cam.t.copy(controls.target); cam.vp.set(0,0,0); cam.vt.set(0,0,0); }
-    return;
-  }
-  const first = CUES.length ? CUES[0].t : 9.5, i = cueIndex(t), OD = overviewDist();
-  let shift = 0, wp = 3.0, wt = 4.2;
-  if(mode.m === 'intro' || t < first - 0.9){
-    const k = mode.m === 'intro' ? 0 : smooth(clamp(t / (first - 0.9), 0, 1));
-    want.t.copy(TABLE_C);
-    if(mode.m === 'intro'){ sph(TABLE_C, OD*(portrait ? 1.12 : 1.02), (portrait ? -0.1 : -0.28) + Math.sin(now*0.08)*0.12, -0.12 + Math.sin(now*0.05)*0.05, want.p); shift = portrait ? 0 : 0.34; wp = 0.8; }
-    else { sph(TABLE_C, lerp(OD*1.7, OD*1.06, k), lerp(-0.5, -0.1, k), lerp(-0.28, 0.02, k), want.p); wp = 1.6; }
-    wt = 2;
-  } else if(CODA && t >= CODA.start - 0.6){
-    if(t < CODA.finale){
-      const k = clamp((t - CODA.start) / (CODA.finale - CODA.start), 0, 1);
-      want.t.set(2.0, -2.2, 0.8);
-      let cz = null; for(let r = revealOrder.length-1; r >= 0; r--) if(t >= revealOrder[r].t){ cz = revealOrder[r].z; break; }
-      if(cz){ atomSpot(byZ(cz), tmpT); want.t.lerp(tmpT, 0.55); }
-      sph(want.t, OD*lerp(0.56, 0.62, k) * closeMul(), lerp(0.18, 0.04, k), lerp(0.06, 0.12, k), want.p); wp = 2.4; wt = 3.2; shift = portrait ? 0 : 0.16;
-    } else {
-      const k = smooth(clamp((t - CODA.finale) / 2.2, 0, 1));
-      want.t.copy(TABLE_C); sph(TABLE_C, OD*lerp(1.05, 1.28, k), lerp(0.05, -0.06, k), lerp(0.08, 0.03, k), want.p); wp = 2.6; wt = 3; shift = portrait ? 0 : 0.16;
-    }
-  } else {
-    const c = CUES[Math.max(0,i)], next = CUES[i+1];
-    const gapNext = next ? next.t - c.t : 99;
-    const inBreak = gapNext > 1.3 && t > c.t + 0.75;
-    if(inBreak){
-      const into = (t - c.t - 0.75) / (gapNext - 0.75);
-      want.t.copy(TABLE_C);
-      const swing = gapNext > 4 ? lerp(-0.45, 0.42, smooth(into)) : 0.1*Math.sin(i);
-      sph(TABLE_C, OD * (gapNext > 4 ? 0.92 : 1.0), swing, gapNext > 4 ? 0.16 - 0.1*into : 0.06, want.p);
-      wp = gapNext > 4 ? 1.5 : 2.2; wt = 2.4;
-    } else {
-      const lo = Math.max(0,i-1), hi = Math.min(CUES.length-1, i+2);
-      const pace = (CUES[hi].t - CUES[lo].t) / Math.max(1, hi-lo);
-      const close = smooth(clamp((pace - 0.27) / 0.3, 0, 1));
-      const here = tilePos(byZ(c.z), new THREE.Vector3());
-      const jp = i > 0 ? here.distanceTo(tilePos(byZ(CUES[i-1].z), tmpT)) : 0;
-      const jn = next && gapNext < 1.3 ? here.distanceTo(tilePos(byZ(next.z), tmpT)) : 0;
-      const jump = Math.max(jp*0.8, jn);
-      const d = Math.min(Math.max(lerp(18, 10.5, close), 7 + 1.15*jump), OD*0.92) * closeMul();
-      atomSpot(byZ(c.z), tmpT); want.t.copy(here).lerp(tmpT, 0.5);
-      if(next && gapNext < 1.3){ const ant = smooth(clamp((t - c.t)/gapNext, 0, 1)) * 0.3; atomSpot(byZ(next.z), tmpT); tmpT.add(tilePos(byZ(next.z), _s)).multiplyScalar(0.5); want.t.lerp(tmpT, ant); }
-      const az = 0.24*Math.sin(i*0.73) + (portrait ? 0 : 0.06), el = 0.07 + 0.07*Math.sin(i*1.31);
-      sph(want.t, d, az, el, want.p);
-      wp = lerp(2.6, 4.2, close); wt = lerp(3.4, 6.0, close); shift = portrait ? 0 : 0.16;
-    }
-  }
-  springV(cam.p, cam.vp, want.p, wp, dt); springV(cam.t, cam.vt, want.t, wt, dt);
-  camera.position.copy(cam.p);
-  const fwd = _v.copy(cam.t).sub(cam.p); const d = fwd.length(); fwd.normalize();
-  const right = _s.crossVectors(fwd, camera.up).normalize();
-  cam.look.copy(cam.t).addScaledVector(right, -shift*d*0.42);
-  if(portrait) cam.look.y -= d*(mode.m === 'intro' ? 0.2 : 0.05);
-  camera.lookAt(cam.look);
-}
-
-/* ---------- per-frame tile states ---------- */
-const HEAT = [
-  { k:'fam', n:'Family' }, { k:'en', n:'Electronegativity', f:e=>e.en, u:'Pauling' }, { k:'r', n:'Radius', f:e=>e.r, u:'pm' },
-  { k:'mp', n:'Melting point', f:e=>e.mp, u:'K' }, { k:'d', n:'Density', f:e=>e.d && e.d > 0 ? Math.log10(e.d) : null, u:'g/cm³ (log)', raw:e=>e.d },
-  { k:'yr', n:'Discovered', f:e=>e.yr || 1600, u:'year' }, { k:'ph', n:'State', u:'K' }
-];
-let heat = 'fam', heatT = 298;
-const RAMP = ['#1d2b8f','#2563eb','#06b6d4','#34d399','#facc15','#fb923c','#ef4444'].map(lin);
-function ramp(v){ v = clamp(v,0,1)*(RAMP.length-1); const i = Math.min(RAMP.length-2, Math.floor(v)); return _c.copy(RAMP[i]).lerp(RAMP[i+1], v-i); }
-function heatColors(){
-  const h = HEAT.find(x => x.k === heat); const vals = h.f ? EL.map(h.f) : null;
-  let mn = Infinity, mx = -Infinity; if(vals) vals.forEach(v => { if(v != null){ mn = Math.min(mn,v); mx = Math.max(mx,v); } });
-  EL.forEach((e,i) => {
-    let c, ext = 0;
-    if(heat === 'fam') c = lin(CATS[e.c][1]);
-    else if(heat === 'ph'){
-      const ph = phaseAt(e, heatT); c = lin(ph === 'Solid' ? '#7aa7ff' : ph === 'Liquid' ? '#2dd4bf' : ph === 'Gas' ? '#ff7a59' : '#3a4256');
-    } else {
-      const v = vals[i]; if(v == null){ c = lin('#2a3145'); } else { const n = (v-mn)/(mx-mn||1); c = ramp(n).clone(); ext = n; }
-    }
-    aCol.setXYZ(i, c.r, c.g, c.b); tileS[i].extT = mode.m === 'explore' ? ext : 0;
-  });
-  aCol.needsUpdate = true; drawRamp(h, mn, mx);
-}
-function phaseAt(e, T){ if(e.mp == null && e.bp == null) return null; if(e.mp != null && T < e.mp) return 'Solid'; if(e.bp != null && T >= e.bp) return 'Gas'; if(e.mp == null) return T < e.bp ? 'Solid' : 'Gas'; return 'Liquid'; }
-
-function updateTiles(t, dt, now){
-  const song = mode.m !== 'explore' && mode.m !== 'intro';
+const VERSES = [0, 32, 49, 77, 102];
+function songState(t){
   const i = cueIndex(t);
-  const brk = song && i >= 0 && CUES[i+1] && CUES[i+1].t - CUES[i].t > 1.3 && t > CUES[i].t + 0.75;
-  const activeZ = song && i >= 0 && !brk && !(CODA && t >= CODA.start - 0.6) ? CUES[i].z : null;
-  const coda = song && CODA && t >= CODA.start - 0.6;
-  let codaZ = null;
-  if(coda && t < CODA.finale){ for(let k = revealOrder.length-1; k >= 0; k--) if(t >= revealOrder[k].t){ codaZ = revealOrder[k].z; break; } }
-  const sungT = {}; if(song) for(let k=0;k<=i;k++) sungT[CUES[k].z] = CUES[k].t;
-  const first = CUES.length ? CUES[0].t : 9.5;
-  const selZ = mode.m === 'explore' && mode.sel ? mode.sel.z : null;
-  EL.forEach((e, idx) => {
-    const S = tileS[idx];
-    let g = 0, lit = 0, ghost = 0, lift = 0;
-    if(mode.m === 'intro'){ lit = 0.62; const w = Math.sin(now*0.9 - e.x*0.35); g = w > 0.96 ? (w-0.96)*8 : 0; }
-    else if(mode.m === 'explore'){ lit = 1; g = e.z === selZ ? 0.85 : 0; lift = e.z === selZ ? 0.5 : 0; }
-    else {
-      if(e.z <= 102){ lit = sungT[e.z] != null ? 1 : 0; if(e.z === activeZ){ g = 1; lift = 0.6; } }
-      else { const r = revealOrder.find(o => o.z === e.z); const on = coda && r && t >= r.t; ghost = on ? 0 : 1; lit = on ? 1 : 0; if(e.z === codaZ){ g = 1; lift = 0.6; } }
-      if(t < first){ const b = BEATS[Math.min(BEATS.length-1, e.x-1)] || 0; const age = t - b; if(age > 0 && age < 1.2) g = Math.max(g, 0.55*Math.exp(-age*3.2)); lit = 0.15; }
-      if(coda && t >= CODA.finale){ const age = t - CODA.finale - (e.x-1)*0.06; lit = 1; if(age > 0 && age < 1.6) g = Math.max(g, 0.7*Math.exp(-age*2.2)); }
-      if(!coda && i >= 0){ const c = CUES[i], nx = CUES[i+1]; if(nx && nx.t - c.t > 4 && t > c.t + 0.75){ const bt = BEATS.find(b => b > t - 0.5 && b <= t); if(bt != null && lit) g = Math.max(g, 0.25*Math.exp(-(t-bt)*5)); } }
-    }
-    const atk = g > S.glow ? 32 : 5.5;
-    S.glow += (g - S.glow) * (1 - Math.exp(-dt*atk));
-    S.lit += (lit - S.lit) * (1 - Math.exp(-dt*(lit > S.lit ? 18 : 6)));
-    S.ghost += (ghost - S.ghost) * (1 - Math.exp(-dt*8));
-    S.lift += (lift - S.lift) * (1 - Math.exp(-dt*16));
-    S.ext += ((S.extT || 0) - S.ext) * (1 - Math.exp(-dt*6));
-    S.hov += ((hoverZ === e.z ? 1 : 0) - S.hov) * (1 - Math.exp(-dt*14));
-    aState.setXYZW(idx, S.glow, S.lit, S.ghost, S.hov);
-    const depth = 1 + S.ext*6, sc = 1 + S.lift*0.16;
-    _v.copy(tileBase[idx]); _v.z += S.lift + (depth-1)*TILE_D/2;
-    _m.compose(_v, _q.identity(), _s.set(sc, sc, depth)); tiles.setMatrixAt(idx, _m);
-  });
-  aState.needsUpdate = true; tiles.instanceMatrix.needsUpdate = true;
-
-  let showZ = selZ || activeZ || codaZ;
-  if(mode.m === 'explore' && !selZ) showZ = null;
-  if(showZ){ const e = byZ(showZ); setAtom(e); atomSpot(e, A.tPos); if(A.alpha < 0.01) A.pos.copy(A.tPos); }
-  const aTarget = showZ ? 1 : 0;
-  A.alpha += (aTarget - A.alpha) * (1 - Math.exp(-dt*(aTarget ? 10 : 4)));
-  atom.visible = A.alpha > 0.01;
-  const gp = glowMat.uniforms; if(showZ){ gp.uP.value.set(A.tPos.x, A.tPos.y); gp.uC.value.lerp(A.hue, 1 - Math.exp(-dt*8)); }
-  gp.uI.value += ((showZ ? 0.2 : 0.0) - gp.uI.value) * (1 - Math.exp(-dt*5));
-  return { activeZ, codaZ, i, coda, brk };
+  if(CODA && t >= CODA.start - 0.4){
+    let k = -1; for(let j = revealOrder.length-1; j >= 0; j--) if(t >= revealOrder[j].t){ k = j; break; }
+    const z = k >= 0 ? revealOrder[k].z : CUES[CUES.length-1].z;
+    return { z, i, coda:true, k };
+  }
+  if(i < 0) return { z:18, i, intro:true };
+  return { z:CUES[i].z, i };
 }
 
 /* ---------- HUD ---------- */
-const ui = { z:null, i:-2 };
-function setReadout(e, caption){
-  $('#readout').classList.toggle('blank', !e);
-  if(!e){ $('#rz').textContent = ''; $('#rcat').textContent = ''; $('#rdot').style.background = 'transparent'; $('#rname').textContent = 'The Elements'; ['#rmass','#rcfg','#ryr'].forEach(s => $(s).textContent = '—'); $('#rsh').innerHTML = ''; $('#caption').textContent = caption || ''; return; }
-  $('#rz').textContent = e.z; $('#rcat').textContent = CATS[e.c][0] + (e.ph ? ', ' + e.ph.toLowerCase() : '');
-  $('#rdot').style.background = CATS[e.c][1];
-  $('#rname').textContent = e.n;
-  $('#rmass').textContent = e.m ? (e.pred ? '[' + Math.round(e.m) + ']' : +e.m.toFixed(4)) + ' u' : '—';
-  $('#rsh').innerHTML = e.sh.map(n => `<span>${n}</span>`).join('');
-  $('#rcfg').textContent = e.cfg;
-  $('#ryr').textContent = e.yr ? e.yr : 'Ancient';
-  $('#caption').textContent = caption || '';
+const ui = {};
+function setAccent(e){
+  const c = CATS[e.c][2];
+  document.documentElement.style.setProperty('--acc', c);
 }
-function drawSpectrum(e, k = 1){
-  const c = $('#spec'), dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight;
-  if(c.width !== Math.round(W*dpr)){ c.width = Math.round(W*dpr); c.height = Math.round(H*dpr); }
-  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+function weight(e){
+  if(!e.m) return '—';
+  if(e.z === 43 || e.z === 61 || e.z >= 84) return `[${e.iso || Math.round(e.m)}] u`;
+  return `${(+e.m).toFixed(3)} u`;
+}
+function render(e, st){
+  shown = e; setAccent(e);
+  $('#tz').textContent = e.z; $('#tsym').textContent = e.s; $('#tname').textContent = e.n.toUpperCase();
+  const ci = CUES.findIndex(c => c.z === e.z);
+  let sub = SUBCAT[e.c];
+  if(ci >= 0) sub += ` · ♪ SONG #${String(ci+1).padStart(3,'0')} @ ${tc(CUES[ci].t)}`;
+  else sub += ` · DISCOVERED ${e.yr} · AFTER THE SONG`;
+  $('#tsub').textContent = sub;
+  $('#vblock').textContent = `${e.vb}-block`;
+  const pg = e.g ? `Period ${e.p} · Group ${e.g}` : `Period ${e.p} · ${e.c === 8 ? 'Lanthanide' : 'Actinide'}`;
+  const rows = [['Protons / Electrons', `${e.z} p⁺ / ${e.z} e⁻`], ['Valence electrons', `${e.ve} e⁻ (${e.vb}-Block)`], ['Shells (K–Q)', e.sh.join(' · ')],
+    ['Orbital config', e.cfg], ['Atomic weight', weight(e)], ['Period / Group', pg]];
+  $('#rows').innerHTML = rows.map(([a,b]) => `<div><dt>${esc(a)}</dt><dd title="${esc(b)}">${esc(b)}</dd></div>`).join('');
+  $('#fact').textContent = e.f || '';
+  $('#uses').innerHTML = (e.u || []).slice(0,4).map((u,k) => `<li><span>${String(k+1).padStart(2,'0')}</span>${esc(u)}</li>`).join('');
+  const top = (e.sp || []).slice().sort((a,b) => b[1]-a[1]).slice(0,5).sort((a,b) => a[0]-b[0]);
+  $('#lam').textContent = top.length ? 'λ = ' + top.map(l => l[0].toFixed(1)).join(' · ') + ' nm' : (e.z > 99 ? 'No visible lines measured' : 'No strong lines from 380 to 750 nm');
+  drawSpectrum(e);
+  document.querySelectorAll('#grid .t.on').forEach(t => t.classList.remove('on'));
+  const tile = document.querySelector(`#grid .t[data-z="${e.z}"]`); if(tile) tile.classList.add('on');
+}
+function drawSpectrum(e){
+  const c = $('#spec'); if(!c || !e) return;
+  const dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if(!W) return;
+  c.width = Math.round(W*dpr); c.height = Math.round(H*dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
   const x = w => (w-380)/(750-380)*W;
-  for(let px=0; px<W; px+=2){ const w = 380 + px/W*370; g.fillStyle = css(wl2rgb(w)); g.globalAlpha = 0.07; g.fillRect(px, 0, 2, H); }
-  g.globalAlpha = 1; g.fillStyle = 'rgba(255,255,255,.18)'; g.font = '11px Figtree,system-ui,sans-serif';
-  [400,450,500,550,600,650,700].forEach(w => { g.fillRect(x(w), H-6, 1, 6); if(W > 420 || w % 100 === 0) g.fillText(w, x(w)+3, H-3); });
-  if(!e){ return; }
-  if(!e.sp || !e.sp.length){ g.fillStyle = 'rgba(200,210,240,.55)'; g.font = '13px Figtree,system-ui,sans-serif'; g.fillText(e.z > 99 ? 'No visible lines measured: only atoms at a time have ever been made' : 'No lines recorded between 380 and 750 nm', 12, H/2+4); return; }
-  const top = []; e.sp.slice().sort((a,b) => b[1]-a[1]).forEach(l => { if(top.length < 3 && l[0] >= 380 && l[0] <= 750 && top.every(w => Math.abs(x(w) - x(l[0])) > 46)) top.push(l[0]); });
-  e.sp.forEach(([w,inten]) => {
+  for(let px=0; px<W; px++){ const w = 380 + px/W*370; g.fillStyle = css(wl2rgb(w), 0.3); g.fillRect(px, 0, 1, H); }
+  const grd = g.createLinearGradient(0,0,0,H); grd.addColorStop(0,'rgba(0,0,0,.25)'); grd.addColorStop(.5,'rgba(0,0,0,0)'); grd.addColorStop(1,'rgba(0,0,0,.3)'); g.fillStyle = grd; g.fillRect(0,0,W,H);
+  if(!e.sp || !e.sp.length) return;
+  g.globalCompositeOperation = 'lighter';
+  e.sp.forEach(([w, k]) => {
     if(w < 380 || w > 750) return;
-    const X = x(w), h = (H-10) * (0.35 + 0.65*inten) * k, col = css(wl2rgb(w));
-    g.shadowColor = col; g.shadowBlur = 10*k; g.fillStyle = col; g.globalAlpha = 0.25 + 0.75*inten;
-    g.fillRect(X-1, H-8-h, 2.2, h); g.shadowBlur = 0; g.globalAlpha = 1;
-    if(top.includes(w) && k > 0.9 && W > 380){ g.fillStyle = 'rgba(235,240,255,.85)'; g.font = '600 11px Figtree,system-ui,sans-serif'; const s = w.toFixed(1); const tw = g.measureText(s).width; g.fillText(s, clamp(X - tw/2, 2, W - tw - 2), 11); }
+    const X = x(w), col = css(wl2rgb(w), 1.25);
+    g.globalAlpha = 0.35 + 0.65*k; g.shadowColor = col; g.shadowBlur = 8; g.fillStyle = col;
+    g.fillRect(X - 1, 0, 2.2, H); g.shadowBlur = 0;
+    g.globalAlpha = 0.5*k; g.fillStyle = '#fff'; g.fillRect(X - 0.4, 0, 0.8, H);
   });
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
-let specAnim = { e:null, t0:0 };
-function hud(t, st, now){
-  $('#tnow').textContent = fmt(t - lead); const f = clamp((t - lead)/dur, 0, 1);
-  $('#fill').style.width = (f*100) + '%'; $('#head').style.left = (f*100) + '%';
-  const showZ = mode.m === 'explore' ? (mode.sel && mode.sel.z) : (st.activeZ || st.codaZ);
-  if(st.i !== ui.i){
-    ui.i = st.i; const n = Math.max(0, st.i+1);
-    $('#count').textContent = (st.coda ? 102 : n) + ' of 102';
-    document.querySelectorAll('#ticks i').forEach((el,k) => el.classList.toggle('on', k <= st.i));
-    const tr = []; for(let k = Math.max(0, st.i-5); k <= st.i; k++) if(k >= 0){ const e = byZ(CUES[k].z); tr.push(`<span class="${k===st.i?'now':''}" style="${k===st.i?'color:'+CATS[e.c][1]:''}">${esc(e.s)}</span>`); }
-    $('#trail').innerHTML = mode.m === 'song' ? tr.join('') : '';
-  }
-  if(showZ !== ui.z){
-    ui.z = showZ; const e = showZ ? byZ(showZ) : null;
-    let cap = '';
-    if(e && st.codaZ === showZ) cap = `Discovered ${e.yr}, after the song was written`;
-    else if(e && e.rad) cap = e.hl ? `Radioactive. Longest-lived isotope: ${e.iso} (half-life ${e.hl})` : 'Radioactive';
-    if(mode.m === 'song' || mode.m === 'intro') setReadout(e, cap);
-    specAnim = { e, t0: now }; $('#specLab').textContent = e ? `${e.n}: visible emission lines` : 'Visible emission lines';
-  }
-  if(st.brk && ui.brk !== st.i && mode.m === 'song'){ ui.brk = st.i; const n = st.i + 1; setReadout(null, ''); $('#rname').textContent = `${n} named`; $('#caption').textContent = `${102 - n} still to come.`; }
-  if(!st.brk) ui.brk = null;
-  if(!showZ && mode.m === 'song' && !st.coda){
-    const i = st.i, c = CUES[i], nx = CUES[i+1];
-    if(i < 0) $('#caption').textContent = t > 0.5 ? 'Words and music by Tom Lehrer, to the tune of Sullivan\u2019s \u201cMajor-General\u2019s Song\u201d' : '';
-  }
-  if(st.coda && t >= CODA.finale && ui.fin !== true){ ui.fin = true; setReadout(null, '118 elements are known today. Sixteen were made after this song was written.'); $('#rname').textContent = '118 known today'; }
-  if(!(st.coda && t >= CODA.finale)) ui.fin = false;
-  const k = clamp((now - specAnim.t0)/0.35, 0, 1);
-  if(k < 1 || specAnim.drawn !== specAnim.e){ drawSpectrum(specAnim.e, smooth(k)); if(k >= 1) specAnim.drawn = specAnim.e; }
+function drawWave(force){
+  const c = $('#wave'); const dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight; if(!W) return;
+  if(force || c.width !== Math.round(W*dpr)){ c.width = Math.round(W*dpr); c.height = Math.round(H*dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const f = clamp((songTime() - lead)/dur, 0, 1), px = f*W, acc = getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#36c5ff';
+  g.fillStyle = 'rgba(200,210,225,.32)'; g.fillRect(px, H/2 - 0.5, W - px, 1);
+  g.fillStyle = acc; const n = WAVE.length || 1, bw = W / n;
+  for(let i=0;i<n;i++){ const x0 = i*bw; if(x0 > px) break; const h = Math.max(1, WAVE[i]*(H-4)); g.globalAlpha = 0.9; g.fillRect(x0, (H-h)/2, Math.max(1, bw*0.62), h); }
+  g.globalAlpha = 1; g.beginPath(); g.arc(clamp(px, 4, W-4), H/2, 4, 0, 6.283); g.fill();
+  g.shadowColor = acc; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0;
+}
+function caption(st){
+  if(inspect) return 'Inspecting · press play to rejoin the song';
+  if(ended) return '118 elements are known today. Sixteen were made after this song.';
+  if(!st) return '';
+  if(st.intro) return audio.paused && audio.currentTime < 0.05 ? 'Press play: 102 elements in about a minute' : 'Piano introduction';
+  if(st.coda) return st.k >= 0 ? `Discovered since 1959 · ${st.k+1} of ${revealOrder.length}` : '102 of 102 named';
+  const n = st.i + 1, v = VERSES.findIndex(b => n <= b);
+  return `Verse ${Math.max(1,v)} of 4 · ${n} of 102 named`;
 }
 
-/* ---------- dossier ---------- */
-function K(v){ return v == null ? '—' : `${(+v).toFixed(v<100?2:0)} K <span style="color:var(--faint)">(${Math.round(v-273.15)} °C)</span>`; }
-function openDossier(e){
-  const c = CATS[e.c][1];
-  const den = e.d == null ? '—' : (e.ph === 'Gas' ? (e.d*1000).toPrecision(3) + ' g/L' : (+e.d).toPrecision(3) + ' g/cm³') + (e.pred ? ' (predicted)' : '');
-  const props = [
-    ['Atomic number', e.z], ['Atomic mass', e.m ? (e.pred ? '[' + Math.round(e.m) + ']' : +e.m.toFixed(4)) + ' u' : '—'],
-    ['State at 25 °C', e.ph || 'Unknown'], ['Density', den], ['Melting point', K(e.mp)], ['Boiling point', K(e.bp)],
-    ['Electronegativity', e.en ?? '—'], ['1st ionization', e.ie ? e.ie + ' eV' : '—'], ['Atomic radius', e.r ? e.r + ' pm' : '—'],
-    ['Oxidation states', e.ox && e.ox.length ? e.ox.map(o => (o>0?'+':'')+o).join(', ') : '—'],
-    ['Crystal structure', e.lat || '—'], ['Crust abundance', e.crust != null ? (e.crust >= 1 ? Math.round(+(+e.crust).toPrecision(3)).toLocaleString('en-US') : (+e.crust).toPrecision(2)) + ' mg/kg' : '—'],
-    ['Protons, neutrons', `${e.z}, ${Math.max(0,(e.iso||0) - e.z)}`], ['Isotope shown', (e.iso ? e.s + '-' + e.iso : '—') + (e.hl ? `, t½ ${e.hl}` : '')]
-  ];
-  const lines = e.sp && e.sp.length ? `<div class="lines">${e.sp.slice().sort((a,b)=>b[1]-a[1]).map(l => `<span><i style="background:${css(wl2rgb(l[0]))}"></i>${l[0].toFixed(2)} nm${l[2] ? ' (ion)' : ''}</span>`).join('')}</div>` : `<p class="desc" style="color:var(--mute)">${e.z > 99 ? 'No visible lines have been measured. Only a handful of atoms have ever been made.' : 'No strong lines recorded between 380 and 780 nm.'}</p>`;
-  const inSong = e.z <= 102 ? `Sung ${ordinal(CUES.findIndex(c => c.z === e.z) + 1)} in the song.` : `Not in the song: discovered in ${e.yr}.`;
-  $('#dossier').innerHTML = `
-    <button class="icon close" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <div class="dhead"><div class="tile" style="border-color:${c};color:${c}"><small>${e.z}</small>${esc(e.s)}</div>
-      <div><h2>${esc(e.n)}</h2><p>${esc(CATS[e.c][0])}, ${esc(e.b)}-block, period ${e.p}${e.g ? ', group ' + e.g : ''}</p></div></div>
-    <p class="desc">${esc(e.desc || 'A synthetic superheavy element; its chemistry is mostly predicted.')}</p>
-    <h3>Properties</h3>
-    <dl class="props">${props.map(([a,b]) => `<div><dt>${esc(a)}</dt><dd>${typeof b === 'string' && b.includes('<span') ? b : esc(b)}</dd></div>`).join('')}
-      <div style="grid-column:1/-1"><dt>Electron configuration</dt><dd>${esc(e.cfg)} <span style="color:var(--faint)">shells ${e.sh.join(', ')}</span></dd></div></dl>
-    <h3>Discovery</h3>
-    <p class="desc">${e.yr ? esc(e.yr) : 'Known since antiquity'}${e.disc && !/ancient/i.test(e.disc) ? ' by ' + esc(e.disc.replace(/\.$/,'')) : ''}${e.loc ? ', ' + esc(e.loc.split(',')[0]) : ''}. ${esc(inSong)}</p>
-    ${e.orig ? `<h3>Name</h3><p class="desc">${esc(e.orig)}</p>` : ''}
-    ${e.uses ? `<h3>Uses</h3><p class="desc">${esc(e.uses)}</p>` : ''}
-    <h3>Strongest visible lines</h3>${lines}
-    <p class="src">Properties: mendeleev (Python periodic table). Lines: NIST Handbook of Basic Atomic Spectroscopic Data, neutral atom unless marked.</p>`;
-  $('#dossier').classList.add('open');
-  $('#dClose').onclick = () => select(null);
+/* ---------- periodic table ---------- */
+function buildGrid(){
+  const cells = [];
+  EL.forEach(e => {
+    const row = e.y;
+    cells.push(`<button class="t" data-z="${e.z}" style="grid-column:${e.x};grid-row:${row}" title="${esc(e.n)}"><small>${e.z}</small><b>${esc(e.s)}</b></button>`);
+  });
+  cells.push(`<div class="ph-cell" style="grid-column:3;grid-row:6">57–71</div><div class="ph-cell" style="grid-column:3;grid-row:7">89–103</div><div class="gap" style="grid-row:8"></div>`);
+  $('#grid').innerHTML = cells.join('');
+  $('#grid').querySelectorAll('.t').forEach(b => b.addEventListener('click', ev => {
+    const e = byZ(+b.dataset.z);
+    if(ev.shiftKey){ seekTo(e); return; }
+    inspect = e; if(!audio.paused) audio.pause(); render(e); setPill();
+  }));
+  $('#legend').innerHTML = CATS.map(c => `<span><i style="background:${c[2]};box-shadow:0 0 5px ${c[2]}"></i>${c[1]}</span>`).join('');
 }
-function ordinal(n){ const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }
+function seekTo(e){
+  const c = CUES.find(c => c.z === e.z); const r = revealOrder.find(o => o.z === e.z);
+  const t = c ? c.t : r ? r.t : 0;
+  audio.currentTime = Math.max(0, t - lead - 0.05); inspect = null; ended = false; play();
+}
 
-/* ---------- interaction ---------- */
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let hoverZ = null, downAt = null;
-function pick(ev){
-  const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left)/r.width)*2-1, -((ev.clientY - r.top)/r.height)*2+1);
-  ray.setFromCamera(ptr, camera); const h = ray.intersectObject(tiles); return h.length ? EL[h[0].instanceId] : null;
-}
-canvas.addEventListener('pointermove', ev => { if(mode.m !== 'explore') return; const e = pick(ev); hoverZ = e ? e.z : null; canvas.style.cursor = e ? 'pointer' : 'grab'; });
-canvas.addEventListener('pointerdown', ev => { downAt = [ev.clientX, ev.clientY]; });
-canvas.addEventListener('pointerup', ev => {
-  if(!downAt || Math.hypot(ev.clientX-downAt[0], ev.clientY-downAt[1]) > 6) return;
-  if(mode.m !== 'explore') return;
-  const e = pick(ev); select(e);
-});
-function select(e){
-  mode.sel = e;
-  document.body.classList.toggle('dopen', !!e);
-  if(e){ openDossier(e); atomSpot(e, tmpT); tilePos(e, want.t).lerp(tmpT, 0.55); const wide = innerWidth > 760, d = 12.5*closeMul();
-    sph(want.t, d, wide ? -0.2 : 0, 0.1, want.p);
-    const sv = wide ? new THREE.Vector3(2.2, 0, 0) : new THREE.Vector3(0, -0.24 * 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), 0);
-    want.t.add(sv); want.p.add(sv);
-  } else { $('#dossier').classList.remove('open'); want.t.copy(TABLE_C); sph(TABLE_C, overviewDist(), 0, 0.05, want.p); }
-  mode.flying = true; controls.enabled = false;
-}
-function setMode(m){
-  document.body.classList.remove('intro');
-  if(m === 'explore'){
-    mode.m = 'explore'; document.body.classList.add('explore'); $('#xbar').classList.add('on');
-    controls.target.copy(cam.t); mode.flying = false; controls.enabled = true;
-    if(!mode.sel){ want.t.copy(TABLE_C); sph(TABLE_C, overviewDist(), 0, 0.05, want.p); mode.flying = true; controls.enabled = false; }
-  } else {
-    mode.m = 'song'; document.body.classList.remove('explore'); $('#xbar').classList.remove('on'); controls.enabled = false; mode.sel = null; hoverZ = null;
-    $('#dossier').classList.remove('open'); heat = 'fam'; renderHeatButtons(); heatColors();
-  }
-  $('#mSong').setAttribute('aria-pressed', mode.m !== 'explore'); $('#mExplore').setAttribute('aria-pressed', mode.m === 'explore');
-  ui.z = -1; ui.i = -2;
-}
-function renderHeatButtons(){
-  $('#heat').innerHTML = HEAT.map(h => `<button data-k="${h.k}" aria-pressed="${h.k===heat}">${esc(h.n)}</button>`).join('');
-  $('#heat').querySelectorAll('button').forEach(b => b.onclick = () => { heat = b.dataset.k; renderHeatButtons(); heatColors(); });
-}
-function drawRamp(h, mn, mx){
-  const el = $('#ramp');
-  if(heat === 'fam'){ el.innerHTML = ''; return; }
-  if(heat === 'ph'){
-    el.innerHTML = `<input type="range" id="temp" min="0" max="6000" step="10" value="${heatT}" aria-label="Temperature"><span id="tv">${heatT} K (${Math.round(heatT-273.15)} °C)</span>
-      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#7aa7ff"></i> Solid</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2dd4bf"></i> Liquid</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ff7a59"></i> Gas</span>`;
-    $('#temp').oninput = ev => { heatT = +ev.target.value; $('#tv').textContent = `${heatT} K (${Math.round(heatT-273.15)} °C)`; heatColors(); };
-    return;
-  }
-  const show = v => h.k === 'd' ? (10**v).toPrecision(2) : h.k === 'yr' ? Math.round(v) : Math.round(v*100)/100;
-  el.innerHTML = `<span>${esc(show(mn))}</span><b style="background:linear-gradient(90deg,${['#1d2b8f','#2563eb','#06b6d4','#34d399','#facc15','#fb923c','#ef4444'].join(',')})"></b><span>${esc(show(mx))} ${esc(h.u.replace(' (log)',''))}</span>`;
+/* table colouring (from Settings) */
+const HEAT = [{ k:'off', n:'Off' }, { k:'fam', n:'Family' }, { k:'ph', n:'State at T' }, { k:'en', n:'Electroneg.', f:e=>e.en }, { k:'r', n:'Radius', f:e=>e.r },
+  { k:'mp', n:'Melting pt', f:e=>e.mp }, { k:'d', n:'Density', f:e=>e.d > 0 ? Math.log10(e.d) : null }, { k:'yr', n:'Discovery', f:e=>e.yr || 1600 }];
+const RAMP = ['#1d2b8f','#2563eb','#06b6d4','#34d399','#facc15','#fb923c','#ef4444'];
+let heat = 'off', heatT = 298;
+function rampCol(v){ v = clamp(v,0,1)*(RAMP.length-1); const i = Math.min(RAMP.length-2, Math.floor(v)); return new THREE.Color(RAMP[i]).lerp(new THREE.Color(RAMP[i+1]), v-i).getStyle(); }
+function phaseAt(e, T){ if(e.mp == null && e.bp == null) return null; if(e.mp != null && T < e.mp) return 'Solid'; if(e.bp != null && T >= e.bp) return 'Gas'; return e.mp == null ? (T < e.bp ? 'Solid' : 'Gas') : 'Liquid'; }
+function applyHeat(){
+  const h = HEAT.find(x => x.k === heat); let mn = Infinity, mx = -Infinity;
+  if(h.f) EL.forEach(e => { const v = h.f(e); if(v != null){ mn = Math.min(mn,v); mx = Math.max(mx,v); } });
+  document.querySelectorAll('#grid .t').forEach(t => {
+    const e = byZ(+t.dataset.z); let bgc = '';
+    if(heat === 'fam') bgc = CATS[e.c][2] + 'b0';
+    else if(heat === 'ph'){ const p = phaseAt(e, heatT); bgc = p === 'Solid' ? '#5b84d6' : p === 'Liquid' ? '#1fb59a' : p === 'Gas' ? '#e8684a' : '#2a3040'; }
+    else if(h.f){ const v = h.f(e); bgc = v == null ? '#2a3040' : rampCol((v-mn)/(mx-mn||1)); }
+    t.style.background = bgc; t.classList.toggle('ring', heat !== 'off');
+  });
+  $('#heat').innerHTML = HEAT.map(x => `<button class="chip" data-k="${x.k}" aria-pressed="${x.k===heat}">${esc(x.n)}</button>`).join('');
+  $('#heat').querySelectorAll('.chip').forEach(b => b.onclick = () => { heat = b.dataset.k; applyHeat(); });
+  $('#heatx').innerHTML = heat === 'ph' ? `<label for="temp">Temperature <span id="tv">${heatT} K (${Math.round(heatT-273.15)} °C)</span></label><input type="range" id="temp" min="0" max="6000" step="10" value="${heatT}">` : '';
+  if(heat === 'ph') $('#temp').oninput = ev => { heatT = +ev.target.value; $('#tv').textContent = `${heatT} K (${Math.round(heatT-273.15)} °C)`; applyHeat(); };
+  document.querySelectorAll('#grid .t.on').forEach(t => { if(heat !== 'off') t.style.background = ''; });
 }
 
 /* ---------- transport ---------- */
-function setPlayIcon(){ $('#playIcon').innerHTML = audio.paused ? '<path d="M7 4.5v15l13-7.5z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; $('#play').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); }
-async function play(){ try{ if(songEnded || audio.currentTime >= dur - 0.3){ audio.currentTime = 0; songEnded = false; if(mode.m === 'explore') setMode('song'); } await audio.play(); }catch(err){ toast('Tap play again to start the audio'); } setPlayIcon(); }
-function togglePlay(){ if(audio.paused){ if(mode.m === 'intro') start(); else play(); } else { audio.pause(); setPlayIcon(); } }
-audio.addEventListener('ended', () => { songEnded = true; setPlayIcon(); setTimeout(() => { if(audio.paused && mode.m === 'song'){ setMode('explore'); toast('Click any element to explore it'); } }, 1600); });
-audio.addEventListener('pause', setPlayIcon); audio.addEventListener('play', setPlayIcon);
-audio.addEventListener('loadedmetadata', () => { if(isFinite(audio.duration)) { dur = audio.duration; $('#tdur').textContent = fmt(dur); buildTicks(); } });
-function start(){ $('#intro').classList.add('gone'); setMode('song'); audio.currentTime = 0; cam.vp.set(0,0,0); play(); }
-$('#go').onclick = start;
-$('#goX').onclick = () => { $('#intro').classList.add('gone'); setMode('explore'); };
-$('#play').onclick = togglePlay;
-$('#mSong').onclick = () => { if(mode.m === 'intro') return start(); setMode('song'); };
-$('#mExplore').onclick = () => { $('#intro').classList.add('gone'); setMode('explore'); };
+function setPill(){
+  const playing = !audio.paused;
+  $('#pillIcon').innerHTML = playing ? '<path d="M1.5 0.5h2.6v9H1.5zM5.9 0.5h2.6v9H5.9z"/>' : '<path d="M1 0.5v9l8-4.5z"/>';
+  $('#pillTxt').textContent = playing ? 'PAUSE' : 'PLAY';
+  $('#pill').setAttribute('aria-label', playing ? 'Pause' : 'Play');
+}
+async function play(){
+  try{ if(ended || audio.currentTime >= dur - 0.2){ audio.currentTime = 0; ended = false; } inspect = null; await audio.play(); }catch(err){ toast('Tap play again to start the audio'); }
+  setPill();
+}
+function togglePlay(){ if(audio.paused) play(); else { audio.pause(); setPill(); } }
+$('#pill').onclick = togglePlay;
+audio.addEventListener('ended', () => { ended = true; setPill(); });
+audio.addEventListener('pause', setPill); audio.addEventListener('play', setPill);
+audio.addEventListener('loadedmetadata', () => { if(isFinite(audio.duration)) dur = audio.duration; });
+const wave = $('#wave');
+function seekWave(ev){ const r = wave.getBoundingClientRect(); audio.currentTime = clamp((ev.clientX - r.left)/r.width, 0, 1) * dur; ended = false; inspect = null; }
+wave.addEventListener('pointerdown', ev => { wave.setPointerCapture(ev.pointerId); seekWave(ev); wave.onpointermove = seekWave; });
+wave.addEventListener('pointerup', () => { wave.onpointermove = null; });
 $('#bFull').onclick = () => { try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} };
-$('#bSync').onclick = () => { $('#ihelp').hidden = true; $('#sync').hidden = !$('#sync').hidden; };
-const track = $('#track');
-function seekFrom(ev){ const r = track.getBoundingClientRect(); const f = clamp((ev.clientX - r.left)/r.width, 0, 1); audio.currentTime = f*dur; songEnded = false; if(mode.m === 'intro'){ $('#intro').classList.add('gone'); setMode('song'); } }
-track.addEventListener('pointerdown', ev => { track.setPointerCapture(ev.pointerId); seekFrom(ev); track.onpointermove = seekFrom; });
-track.addEventListener('pointerup', () => { track.onpointermove = null; });
-function buildTicks(){ $('#ticks').innerHTML = CUES.map(c => `<i style="left:${c.t/dur*100}%;background:${CATS[byZ(c.z).c][1]}"></i>`).join(''); ui.i = -2; }
+$('#bSet').onclick = () => { $('#ihelp').hidden = true; $('#settings').hidden = !$('#settings').hidden; };
+const sheetbox = document.createElement('div'); sheetbox.id = 'sheetbox'; sheetbox.className = 'hit'; sheetbox.hidden = true; $('#app').appendChild(sheetbox);
+function setSheet(on){
+  document.body.classList.toggle('sheet', on); sheetbox.hidden = !on;
+  if(on){ sheetbox.append($('#pl'), $('#pr')); } else { $('#app').insertBefore($('#pl'), $('#details')); $('#app').insertBefore($('#pr'), $('#details')); }
+  $('#details').textContent = on ? 'CLOSE' : 'DETAILS'; drawSpectrum(shown);
+}
+$('#details').onclick = () => setSheet(!document.body.classList.contains('sheet'));
+addEventListener('resize', () => { if(innerWidth > 860 && document.body.classList.contains('sheet')) setSheet(false); });
 addEventListener('keydown', ev => {
   if(ev.target.tagName === 'INPUT') return;
   if(ev.code === 'Space'){ ev.preventDefault(); togglePlay(); }
-  else if(ev.key === 'e' || ev.key === 'E') setMode(mode.m === 'explore' ? 'song' : 'explore');
-  else if(ev.key === 'Escape'){ if(!$('#ihelp').hidden) $('#ihelp').hidden = true; else if(!$('#sync').hidden) $('#sync').hidden = true; else if(mode.sel) select(null); }
-  else if((ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') && mode.m === 'explore'){ const z = mode.sel ? mode.sel.z : 0; select(byZ(clamp(z + (ev.key === 'ArrowRight' ? 1 : -1), 1, 118))); }
+  else if(ev.key === 'Escape'){ $('#settings').hidden = true; $('#ihelp').hidden = true; if(document.body.classList.contains('sheet')) setSheet(false); }
+  else if(ev.key === 'ArrowRight' || ev.key === 'ArrowLeft'){ const z = clamp((shown ? shown.z : 18) + (ev.key === 'ArrowRight' ? 1 : -1), 1, 118); inspect = byZ(z); if(!audio.paused) audio.pause(); render(inspect); }
   else if((ev.key === 't' || ev.key === 'T') && tapping) tap();
 });
 
@@ -902,51 +634,23 @@ $('#lead').value = Math.round(lead*1000); $('#leadv').textContent = Math.round(l
 $('#lead').oninput = ev => { lead = +ev.target.value/1000; $('#leadv').textContent = ev.target.value + ' ms'; store.set('e3d.lead', +ev.target.value); };
 let tapping = false, taps = [];
 $('#tapBtn').onclick = () => {
-  if(!tapping){ tapping = true; taps = []; $('#tapBtn').textContent = 'Tap (or press T)'; $('#tapinfo').textContent = 'Play the song from the start and tap on each element as it is sung.'; if(audio.paused){ audio.currentTime = 0; setMode('song'); $('#intro').classList.add('gone'); play(); } }
+  if(!tapping){ tapping = true; taps = []; $('#tapBtn').textContent = 'Tap (or press T)'; $('#tapinfo').textContent = 'Playing from the start: tap on each element as it is sung.'; audio.currentTime = 0; play(); }
   else tap();
 };
 function tap(){
   taps.push(+audio.currentTime.toFixed(3)); const n = taps.length;
   $('#tapinfo').textContent = `${n} of 102 tapped${n <= 102 ? ': ' + byZ(ALIGNED[n-1].z).n : ''}`;
-  if(n >= 102){ CUES = ALIGNED.map((c,k) => ({ t:taps[k], z:c.z })); store.set('e3d.cues', CUES.map(c => c.t)); tapping = false; $('#tapBtn').textContent = 'Re-time by tapping'; $('#tapinfo').textContent = 'Saved your timings in this browser.'; buildTicks(); }
+  if(n >= 102){ CUES = ALIGNED.map((c,k) => ({ t:taps[k], z:c.z })); store.set('e3d.cues', CUES.map(c => c.t)); tapping = false; $('#tapBtn').textContent = 'Re-time by tapping'; $('#tapinfo').textContent = 'Saved your timings in this browser.'; }
 }
-$('#resetCues').onclick = () => { CUES = ALIGNED.map(c => ({...c})); store.set('e3d.cues', null); tapping = false; $('#tapBtn').textContent = 'Re-time by tapping'; $('#tapinfo').textContent = 'Using the aligned timings.'; buildTicks(); };
+$('#resetCues').onclick = () => { CUES = ALIGNED.map(c => ({...c})); store.set('e3d.cues', null); tapping = false; $('#tapBtn').textContent = 'Re-time by tapping'; $('#tapinfo').textContent = 'Using the aligned timings.'; };
 $('#file').onchange = ev => { const f = ev.target.files[0]; if(!f) return; audio.src = URL.createObjectURL(f); toast('Loaded ' + f.name + '. Re-time it if the cues drift.'); };
 let toastT; function toast(s){ const el = $('#toast'); el.textContent = s; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
 
-/* ---------- resize & loop ---------- */
-function resize(){
-  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
-  bloom.resolution.set(w/2, h/2); camera.aspect = w/h; camera.updateProjectionMatrix();
-  photons.material.uniforms.uPx.value = h * renderer.getPixelRatio() / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
-  specAnim.drawn = null;
-}
-addEventListener('resize', resize);
-let last = performance.now(), simNow = 0;
-function loop(nowMs){
-  if(window.__manual){ last = nowMs; requestAnimationFrame(loop); return; }
-  step(nowMs/1000, Math.min(0.05, (nowMs - last)/1000)); last = nowMs;
-  requestAnimationFrame(loop);
-}
-window.__frame = (t, dt) => { window.__T = t; step(t, dt); };
-function step(now, dt){
-  simNow = now;
-  const t = songTime();
-  director(t, dt, now);
-  const st = updateTiles(t, dt, now);
-  updateAtom(dt, now);
-  photons.material.uniforms.uT.value = simNow;
-  dust.rotation.y = Math.sin(now*0.02)*0.05; dust.position.y = Math.sin(now*0.05)*0.6;
-  hud(t, st, now);
-  composer.render();
-}
-
-/* ---------- installable app (only when served as the PWA build) ---------- */
+/* ---------- installable app (only in the PWA build) ---------- */
 const PWA = !!document.querySelector('link[rel="manifest"]') && window.top === window.self;
 const UA = navigator.userAgent;
 const isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isAndroid = /Android/i.test(UA);
-const isFirefox = /Firefox|FxiOS/i.test(UA);
+const isAndroid = /Android/i.test(UA), isFirefox = /Firefox|FxiOS/i.test(UA);
 const isSafari = /Safari/i.test(UA) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR\//i.test(UA);
 const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
 let installEvt = null;
@@ -959,9 +663,9 @@ function installHelp(){
   else if(isAndroid) body = `<ol><li>Open the browser menu <span class="kbd">${DOTS}</span>.</li><li>Tap <span class="kbd">Install app</span> or <span class="kbd">Add to Home screen</span>.</li></ol>`;
   else if(isFirefox) body = `<p>Firefox on desktop can't install web apps. Open this page in Chrome, Edge or Safari to install it. It still works here in the browser.</p>`;
   else body = `<ol><li>Click the install icon at the right end of the address bar.</li><li>Or open the browser menu <span class="kbd">${DOTS}</span> and choose <span class="kbd">Install</span>.</li></ol><p>If it's already installed, the address bar shows an Open button instead.</p>`;
-  $('#ihelp').innerHTML = `<h4>Install The Elements</h4>${body}<button class="btn sec" id="ihOk" style="padding:9px 16px;font-size:13px">Got it</button>`;
+  $('#ihelp').innerHTML = `<h4>Install The Elements</h4>${body}<button class="btn" id="ihOk">Got it</button>`;
   $('#ihOk').onclick = () => { $('#ihelp').hidden = true; };
-  $('#sync').hidden = true; $('#ihelp').hidden = false;
+  $('#settings').hidden = true; $('#ihelp').hidden = false;
 }
 if(PWA){
   if(!isStandalone()) $('#bInstall').hidden = false;
@@ -977,41 +681,59 @@ if(PWA){
     const hadController = !!navigator.serviceWorker.controller;
     addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).catch(() => {});
-      let shown = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadController && !shown){ shown = true; $('#update').hidden = false; } });
+      let shownU = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadController && !shownU){ shownU = true; $('#update').hidden = false; } });
       $('#reload').onclick = () => location.reload();
     });
   }
 }
 
+/* ---------- loop ---------- */
+let last = performance.now();
+function frame(now, dt){
+  const t = songTime();
+  let st = null;
+  if(!inspect){ st = songState(t); const e = byZ(st.z); if(e !== shown) render(e, st); }
+  if(shown) showAtom(shown, now);
+  updateAtoms(now, dt);
+  $('#tc').textContent = `${tc(t - lead)} / ${tc(dur)}`;
+  const cap = caption(st); if(cap !== ui.cap){ ui.cap = cap; $('#cap').textContent = cap; }
+  drawWave();
+  composer.render();
+}
+function loop(ms){
+  if(!window.__manual){ frame(ms/1000, Math.min(0.05, (ms - last)/1000)); }
+  last = ms; requestAnimationFrame(loop);
+}
+window.__frame = (t, dt, now) => { window.__T = t; frame(now ?? t, dt); };
+addEventListener('resize', layout);
+
 /* ---------- boot ---------- */
 async function loadAudio(){
-  if(window.__AUDIO__){ audio.src = window.__AUDIO__; ready(); return; }
+  const done = () => { $('#pill').disabled = false; setPill(); ui.cap = null; };
+  if(window.__AUDIO__){ audio.src = window.__AUDIO__; done(); return; }
   try{
     const r = await fetch('the-elements.mp3'); const total = +r.headers.get('content-length') || 2768606;
     const rd = r.body.getReader(); const parts = []; let got = 0;
-    for(;;){ const { done, value } = await rd.read(); if(done) break; parts.push(value); got += value.length; $('#loadbar').style.width = Math.min(100, got/total*100) + '%'; $('#loadtxt').textContent = `Loading the recording… ${(got/1e6).toFixed(1)} of ${(total/1e6).toFixed(1)} MB`; }
-    audio.src = URL.createObjectURL(new Blob(parts, { type:'audio/mpeg' })); ready();
-  }catch(err){ $('#loadtxt').textContent = 'Could not load the recording. Use another recording from the sync menu.'; $('#go').disabled = false; }
+    for(;;){ const { done:d, value } = await rd.read(); if(d) break; parts.push(value); got += value.length; $('#pillTxt').textContent = `LOADING ${Math.min(99, Math.round(got/total*100))}%`; }
+    audio.src = URL.createObjectURL(new Blob(parts, { type:'audio/mpeg' })); done();
+  }catch(err){ $('#pillTxt').textContent = 'PLAY'; $('#pill').disabled = false; toast('Could not load the recording. Use another recording in Settings.'); }
 }
-function ready(){ $('#loadbar').style.width = '100%'; $('#loadtxt').textContent = 'Ready. Sound on.'; $('#go').disabled = false; }
 async function boot(){
   const D = window.__DATA__;
   const [els, cues] = D ? [D.elements, D.cues] : await Promise.all([fetch('elements.json').then(r => r.json()), fetch('cues.json').then(r => r.json())]);
-  EL = els; ALIGNED = cues.cues; BEATS = cues.beats; CODA = cues.coda;
+  EL = els; ALIGNED = cues.cues; CODA = cues.coda; WAVE = cues.wave || [];
   const saved = store.get('e3d.cues', null);
   CUES = ALIGNED.map((c,k) => ({ t: saved && saved.length === ALIGNED.length ? saved[k] : c.t, z: c.z }));
   const later = EL.filter(e => e.z > 102).sort((a,b) => (a.yr - b.yr) || (a.z - b.z));
   revealOrder = later.map((e,k) => ({ z:e.z, t: CODA.start + k*(CODA.end - CODA.start)/(later.length-1) }));
-  document.body.classList.add('intro');
-  $('#legend').innerHTML = CATS.map(([n,c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
-  try{ await Promise.race([document.fonts.load('800 100px Figtree'), new Promise(r => setTimeout(r, 2500))]); }catch(e){}
-  buildTiles(buildAtlas()); heatColors(); renderHeatButtons(); buildTicks();
-  resize(); requestAnimationFrame(loop);
+  buildGrid(); applyHeat();
+  render(byZ(18));
+  try{ await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); }catch(e){}
+  layout(); requestAnimationFrame(loop);
   loadAudio();
-  if(location.hash === '#explore'){ $('#intro').classList.add('gone'); setMode('explore'); }
-  window.__setT = (t, m='song') => { window.__T = t; $('#intro').classList.add('gone'); if(mode.m !== m) setMode(m); };
-  window.__select = z => { $('#intro').classList.add('gone'); setMode('explore'); select(byZ(z)); };
+  window.__setT = t => { window.__T = t; inspect = null; };
+  window.__select = z => { inspect = byZ(z); render(inspect); };
   window.__ready = true;
 }
 boot();
