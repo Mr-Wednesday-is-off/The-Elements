@@ -94,6 +94,9 @@ button{font:inherit;color:inherit}
 .ph-cell{display:flex;align-items:center;justify-content:center;font:400 calc(var(--row)*.32) var(--mono);color:var(--faint);background:rgba(255,255,255,.03);border-radius:3px}
 .gap{grid-column:1/-1}
 #details{position:absolute;display:none}
+#fb{position:absolute;left:50%;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;align-content:center;gap:10px;text-align:center;background:radial-gradient(circle,color-mix(in srgb,var(--acc) 55%,transparent) 0%,color-mix(in srgb,var(--acc) 18%,transparent) 45%,transparent 70%)}
+#fb span{font:800 clamp(60px,12vh,140px)/1 var(--sans);color:#fff;text-shadow:0 0 30px var(--acc)}
+#fb small{font:400 10.5px var(--mono);color:var(--mute);max-width:26ch}
 .pop{position:absolute;right:var(--gr);top:calc(var(--safe-t) + 50px);width:min(340px,calc(100vw - 28px));background:rgba(9,13,20,.92);border:1px solid var(--line);border-radius:12px;padding:16px;backdrop-filter:blur(14px);z-index:5}
 .pop h4{margin:0 0 6px;font-size:14px}
 .pop p{margin:0 0 10px;color:var(--mute);font-size:12px}
@@ -179,6 +182,7 @@ button{font:inherit;color:inherit}
     <div class="lam" id="lam"></div>
   </aside>
 
+  <div id="fb" hidden><span id="fbsym"></span><small>3D view unavailable on this device. The song, data and table still work.</small></div>
   <button id="details" class="hit">DETAILS</button>
 
   <section class="ptable">
@@ -242,6 +246,9 @@ const css = (a,k=1) => `rgb(${a.map(v=>Math.round(clamp(v*k,0,1)*255)).join(',')
 let EL = [], CUES = [], ALIGNED = [], CODA = null, WAVE = [], revealOrder = [];
 const byZ = z => EL[z-1];
 
+/* ---------- 3D (optional: the song, data and table work without it) ---------- */
+let G3 = null;
+function init3D(){
 /* ---------- renderer ---------- */
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance' });
@@ -435,23 +442,30 @@ canvas.addEventListener('pointermove', ev => {
 });
 canvas.addEventListener('pointerup', () => { drag.on = false; });
 
+function resize(W, H, atomY, D){
+  renderer.setSize(W, H, false); composer.setSize(W, H); bloom.resolution.set(W/2, H/2);
+  camera.aspect = W/H;
+  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), R = 2.32;
+  camera.position.set(0, 0, R * H / (D * t));
+  camera.setViewOffset(W, H, 0, H/2 - atomY, W, H);
+  camera.updateProjectionMatrix();
+  bgU.uC.value.set(0, 1 - 2*atomY/H); bgU.uAsp.value = W/H;
+}
+return { showAtom, updateAtoms, resize, draw: () => composer.render() };
+}
+
 /* ---------- layout: keep the atom centred between the title and the table ---------- */
 let atomY = 0;
 function layout(){
   const W = innerWidth, H = innerHeight;
-  renderer.setSize(W, H, false); composer.setSize(W, H); bloom.resolution.set(W/2, H/2);
-  camera.aspect = W/H;
   const narrow = W <= 860, ptTop = $('.ptable').getBoundingClientRect().top;
   if(narrow){ $('#details').style.bottom = (H - ptTop + 8) + 'px'; document.documentElement.style.setProperty('--sheet-b', (H - ptTop + 48) + 'px'); }
   const top = $('.title').getBoundingClientRect().bottom + 6, bot = ptTop - (narrow ? 46 : 10);
   const sideRoom = narrow ? (W - 24) * 0.86 : W - 2 * ($('#pl').getBoundingClientRect().width + 40);
   const D = Math.max(120, Math.min((bot - top) * 1.13, sideRoom));
   atomY = (top + bot) / 2 + (bot - top) * 0.035;
-  const t = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), R = 2.32;
-  camera.position.set(0, 0, R * H / (D * t));
-  camera.setViewOffset(W, H, 0, H/2 - atomY, W, H);
-  camera.updateProjectionMatrix();
-  bgU.uC.value.set(0, 1 - 2*atomY/H); bgU.uAsp.value = W/H;
+  if(G3) G3.resize(W, H, atomY, D);
+  const fb = $('#fb'); fb.style.top = atomY + 'px'; fb.style.width = fb.style.height = (D * 0.72) + 'px';
   drawSpectrum(shown); drawWave(true);
 }
 
@@ -485,7 +499,7 @@ function weight(e){
   return `${(+e.m).toFixed(3)} u`;
 }
 function render(e, st){
-  shown = e; setAccent(e);
+  shown = e; setAccent(e); $('#fbsym').textContent = e.s;
   $('#tz').textContent = e.z; $('#tsym').textContent = e.s; $('#tname').textContent = e.n.toUpperCase();
   const ci = CUES.findIndex(c => c.z === e.z);
   let sub = SUBCAT[e.c];
@@ -536,6 +550,7 @@ function drawWave(force){
   g.shadowColor = acc; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0;
 }
 function caption(st){
+  if(ui.loading) return ui.loading;
   if(inspect) return 'Inspecting · press play to rejoin the song';
   if(ended) return '118 elements are known today. Sixteen were made after this song.';
   if(!st) return '';
@@ -572,7 +587,8 @@ const HEAT = [{ k:'off', n:'Off' }, { k:'fam', n:'Family' }, { k:'ph', n:'State 
   { k:'mp', n:'Melting pt', f:e=>e.mp }, { k:'d', n:'Density', f:e=>e.d > 0 ? Math.log10(e.d) : null }, { k:'yr', n:'Discovery', f:e=>e.yr || 1600 }];
 const RAMP = ['#1d2b8f','#2563eb','#06b6d4','#34d399','#facc15','#fb923c','#ef4444'];
 let heat = 'off', heatT = 298;
-function rampCol(v){ v = clamp(v,0,1)*(RAMP.length-1); const i = Math.min(RAMP.length-2, Math.floor(v)); return new THREE.Color(RAMP[i]).lerp(new THREE.Color(RAMP[i+1]), v-i).getStyle(); }
+const hex2 = h => [1,3,5].map(i => parseInt(h.slice(i, i+2), 16));
+function rampCol(v){ v = clamp(v,0,1)*(RAMP.length-1); const i = Math.min(RAMP.length-2, Math.floor(v)), f = v - i, a = hex2(RAMP[i]), b = hex2(RAMP[i+1]); return `rgb(${a.map((x,k) => Math.round(x + (b[k]-x)*f)).join(',')})`; }
 function phaseAt(e, T){ if(e.mp == null && e.bp == null) return null; if(e.mp != null && T < e.mp) return 'Solid'; if(e.bp != null && T >= e.bp) return 'Gas'; return e.mp == null ? (T < e.bp ? 'Solid' : 'Gas') : 'Liquid'; }
 function applyHeat(){
   const h = HEAT.find(x => x.k === heat); let mn = Infinity, mx = -Infinity;
@@ -599,7 +615,7 @@ function setPill(){
   $('#pill').setAttribute('aria-label', playing ? 'Pause' : 'Play');
 }
 async function play(){
-  try{ if(ended || audio.currentTime >= dur - 0.2){ audio.currentTime = 0; ended = false; } inspect = null; await audio.play(); }catch(err){ toast('Tap play again to start the audio'); }
+  try{ if(ended || audio.currentTime >= dur - 0.2){ audio.currentTime = 0; ended = false; } inspect = null; await audio.play(); }catch(err){ toast(err && err.name === 'NotAllowedError' ? 'The browser blocked playback: tap PLAY again' : 'Could not play the audio: ' + (err && (err.message || err.name) || err)); }
   setPill();
 }
 function togglePlay(){ if(audio.paused) play(); else { audio.pause(); setPill(); } }
@@ -694,13 +710,13 @@ function frame(now, dt){
   const t = songTime();
   let st = null;
   if(!inspect){ st = songState(t); const e = byZ(st.z); if(e !== shown) render(e, st); }
-  if(shown) showAtom(shown, now);
-  updateAtoms(now, dt);
+  if(G3){ try{ if(shown) G3.showAtom(shown, now); G3.updateAtoms(now, dt); }catch(err){ lose3D(err); } }
   $('#tc').textContent = `${tc(t - lead)} / ${tc(dur)}`;
   const cap = caption(st); if(cap !== ui.cap){ ui.cap = cap; $('#cap').textContent = cap; }
   drawWave();
-  composer.render();
+  if(G3){ try{ G3.draw(); }catch(err){ lose3D(err); } }
 }
+function lose3D(err){ G3 = null; $('#gl').hidden = true; $('#fb').hidden = false; layout(); toast('3D view stopped: ' + (err && err.message || err)); }
 function loop(ms){
   if(!window.__manual){ frame(ms/1000, Math.min(0.05, (ms - last)/1000)); }
   last = ms; requestAnimationFrame(loop);
@@ -708,18 +724,25 @@ function loop(ms){
 window.__frame = (t, dt, now) => { window.__T = t; frame(now ?? t, dt); };
 addEventListener('resize', layout);
 
+/* ---------- surface unexpected errors so they can be reported ---------- */
+let errShown = false;
+addEventListener('error', ev => { if(!errShown && ev.message){ errShown = true; toast('Something went wrong: ' + ev.message); } });
+addEventListener('unhandledrejection', ev => { if(!errShown){ errShown = true; toast('Something went wrong: ' + (ev.reason && ev.reason.message || ev.reason)); } });
+
 /* ---------- boot ---------- */
-async function loadAudio(){
-  const done = () => { $('#pill').disabled = false; setPill(); ui.cap = null; };
-  if(window.__AUDIO__){ audio.src = window.__AUDIO__; done(); return; }
-  try{
-    const r = await fetch('the-elements.mp3'); const total = +r.headers.get('content-length') || 2768606;
-    const rd = r.body.getReader(); const parts = []; let got = 0;
-    for(;;){ const { done:d, value } = await rd.read(); if(d) break; parts.push(value); got += value.length; $('#pillTxt').textContent = `LOADING ${Math.min(99, Math.round(got/total*100))}%`; }
-    audio.src = URL.createObjectURL(new Blob(parts, { type:'audio/mpeg' })); done();
-  }catch(err){ $('#pillTxt').textContent = 'PLAY'; $('#pill').disabled = false; toast('Could not load the recording. Use another recording in Settings.'); }
+function loadAudio(){
+  audio.src = window.__AUDIO__ || 'the-elements.mp3';
+  audio.load();
+  $('#pill').disabled = false; setPill(); ui.cap = null;
+  const pct = () => { try{ return audio.duration ? Math.round(audio.buffered.end(audio.buffered.length-1) / audio.duration * 100) : 0; }catch(e){ return 0; } };
+  audio.addEventListener('progress', () => { if(audio.paused && audio.currentTime < 0.05){ const p = pct(); if(p < 100){ ui.cap = null; ui.loading = `Loading the recording ${p}%`; } else ui.loading = null; } });
+  audio.addEventListener('canplaythrough', () => { ui.loading = null; });
+  audio.addEventListener('waiting', () => { ui.loading = 'Buffering…'; });
+  audio.addEventListener('playing', () => { ui.loading = null; });
+  audio.addEventListener('error', () => { const c = audio.error && audio.error.code; toast(`Could not load the recording (error ${c}). Try Settings → Use another recording.`); });
 }
 async function boot(){
+  loadAudio();
   const D = window.__DATA__;
   const [els, cues] = D ? [D.elements, D.cues] : await Promise.all([fetch('elements.json').then(r => r.json()), fetch('cues.json').then(r => r.json())]);
   EL = els; ALIGNED = cues.cues; CODA = cues.coda; WAVE = cues.wave || [];
@@ -729,9 +752,10 @@ async function boot(){
   revealOrder = later.map((e,k) => ({ z:e.z, t: CODA.start + k*(CODA.end - CODA.start)/(later.length-1) }));
   buildGrid(); applyHeat();
   render(byZ(18));
+  try{ if(typeof THREE === 'undefined') throw new Error('the 3D library did not load'); G3 = init3D(); }
+  catch(err){ G3 = null; $('#gl').hidden = true; $('#fb').hidden = false; toast('3D view unavailable: ' + (err && err.message || err)); }
   try{ await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); }catch(e){}
   layout(); requestAnimationFrame(loop);
-  loadAudio();
   window.__setT = t => { window.__T = t; inspect = null; };
   window.__select = z => { inspect = byZ(z); render(inspect); };
   window.__ready = true;
