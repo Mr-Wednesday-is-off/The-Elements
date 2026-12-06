@@ -1,0 +1,1001 @@
+<title>The Elements 3D</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE occasion: a hushed, luminous science showcase
+   IDEA a spectroscopy lab at night: a glass periodic table that lights up element by element as Lehrer names each one
+   PICTURE full-bleed WebGL scene: glass tile table, a live Bohr atom over the sung element, its real emission lines
+   COLOUR ink-black blue ground, white ink, ten family hues, each element's own emission colour as the accent
+   TYPE Figtree (a Google Sans stand-in) throughout, tabular figures for data
+   LAYOUT laptop: scene fills the screen, readout lower-left, spectrum + timeline dock along the bottom, dossier right; phone: readout top, dock bottom, dossier as a sheet */
+:root{color-scheme:dark;--bg:#04060b;--ink:#eef2ff;--mute:#a3aecb;--faint:#66718f;--line:rgba(170,190,255,.14);--panel:rgba(9,13,26,.78);--acc:#8ab4ff;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--gl:max(3.2vw,16px,env(safe-area-inset-left,0px));--gr:max(3.2vw,16px,env(safe-area-inset-right,0px))}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);overflow:hidden}
+body{font:15px/1.45 "Google Sans","Google Sans Text",Figtree,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+button{font:inherit;color:inherit}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.scrim{position:fixed;left:0;bottom:0;width:min(820px,78vw);height:72vh;pointer-events:none;z-index:2;background:radial-gradient(ellipse 70% 75% at 0% 100%,rgba(3,5,10,.9) 0%,rgba(3,5,10,.7) 40%,rgba(3,5,10,0) 100%);transition:opacity .5s}
+.explore .scrim,.intro .scrim{opacity:0}
+.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 60% 45%,transparent 55%,rgba(0,0,4,.55) 100%)}
+.top{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(var(--safe-t) + 14px) var(--gr) 0 var(--gl);pointer-events:none;z-index:10}
+.top>*{pointer-events:auto}
+.brand{display:flex;align-items:baseline;gap:10px;font-weight:700;font-size:15px;letter-spacing:-.01em;white-space:nowrap}
+.brand small{font-weight:500;color:var(--mute);font-size:13px}
+.ctrls{display:flex;gap:8px;align-items:center}
+.seg{display:flex;background:rgba(20,26,46,.6);border:1px solid var(--line);border-radius:999px;padding:3px;backdrop-filter:blur(10px)}
+.seg button{border:0;background:none;padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--mute);cursor:pointer}
+.seg button[aria-pressed=true]{background:rgba(138,180,255,.18);color:var(--ink)}
+.icon{width:36px;height:36px;border-radius:999px;border:1px solid var(--line);background:rgba(20,26,46,.6);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px)}
+.icon:hover,.seg button:hover{color:var(--ink)}
+.pill{height:36px;padding:0 15px 0 12px;border-radius:999px;border:0;background:var(--ink);color:#05070e;font-weight:700;font-size:13px;display:inline-flex;gap:6px;align-items:center;cursor:pointer;white-space:nowrap}
+.pill svg{width:16px;height:16px}
+.pill:hover{background:#fff}
+#ihelp{position:fixed;right:var(--gr);top:calc(var(--safe-t) + 62px);z-index:11;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;backdrop-filter:blur(16px)}
+#ihelp h4{margin:0 0 6px;font-size:16px}
+#ihelp ol{margin:8px 0 14px;padding-left:20px;color:#d6ddf2;font-size:14px}
+#ihelp li{margin-bottom:6px}
+#ihelp .kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:6px;background:rgba(255,255,255,.1);font-weight:600;white-space:nowrap}
+#ihelp .kbd svg{width:14px;height:14px}
+#ihelp p{margin:0 0 12px;color:var(--mute);font-size:13px}
+#update{position:fixed;left:50%;top:calc(var(--safe-t) + 64px);transform:translateX(-50%);z-index:11;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 16px;display:flex;gap:12px;align-items:center;font-size:14px;backdrop-filter:blur(16px);white-space:nowrap}
+#update button{border:0;border-radius:999px;background:var(--ink);color:#05070e;font-weight:700;padding:7px 14px;cursor:pointer}
+.icon svg{width:17px;height:17px}
+#readout{position:fixed;left:var(--gl);bottom:calc(var(--safe-b) + 150px);width:min(440px,44vw);pointer-events:none;z-index:3;transition:opacity .4s}
+#readout .zrow{display:flex;align-items:baseline;gap:12px;color:var(--mute);font-size:14px;font-weight:600}
+#readout .zrow b{font-size:22px;color:var(--ink);font-variant-numeric:tabular-nums}
+#readout .dot{width:9px;height:9px;border-radius:50%;display:inline-block;transform:translateY(-1px)}
+#rname{font-size:clamp(40px,5.4vw,68px);font-weight:700;letter-spacing:-.03em;line-height:1.02;margin:4px 0 12px;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px;margin:0}
+.stats div{border-top:1px solid var(--line);padding-top:7px}
+.stats dt{font-size:12px;color:var(--faint);font-weight:600}
+.stats dd{margin:2px 0 0;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shells{display:flex;gap:4px;flex-wrap:wrap}
+.shells span{min-width:24px;padding:1px 5px;border-radius:5px;background:rgba(138,180,255,.12);text-align:center;font-size:13px}
+#caption{font-size:14px;color:var(--mute);margin-top:12px;min-height:1.4em}
+#dock{position:fixed;left:0;right:0;bottom:0;padding:0 var(--gr) calc(var(--safe-b) + 14px) var(--gl);z-index:4;background:linear-gradient(to top,rgba(3,5,10,.95) 45%,rgba(3,5,10,.6) 80%,rgba(3,5,10,0));padding-top:34px}
+.specrow{display:grid;grid-template-columns:minmax(0,760px) 1fr;gap:20px;align-items:end;margin-bottom:10px}
+.spec{position:relative}
+.spec .lab{display:flex;justify-content:space-between;font-size:12px;color:var(--faint);font-weight:600;margin-bottom:4px}
+#spec{width:100%;height:58px;display:block;border-radius:8px;background:#05070e;border:1px solid var(--line)}
+.trail{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.trail span{font-weight:700;font-size:13px;padding:4px 8px;border-radius:6px;background:rgba(255,255,255,.05);color:var(--mute);border:1px solid transparent}
+.trail span.now{color:var(--ink);border-color:currentColor}
+#count{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap;margin-left:6px;font-variant-numeric:tabular-nums}
+.transport{display:flex;gap:14px;align-items:center}
+#play{width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#05070e;display:grid;place-items:center;cursor:pointer;flex:none}
+#play svg{width:18px;height:18px}
+.time{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+#track{position:relative;flex:1;height:30px;cursor:pointer;touch-action:none}
+#track .rail{position:absolute;left:0;right:0;top:14px;height:2px;background:rgba(255,255,255,.12);border-radius:2px}
+#track .fill{position:absolute;left:0;top:14px;height:2px;background:var(--ink);border-radius:2px;width:0}
+#track i{position:absolute;top:8px;width:2px;height:14px;border-radius:1px;opacity:.28;transform:translateX(-1px)}
+#track i.on{opacity:1}
+#track .head{position:absolute;top:7px;width:16px;height:16px;border-radius:50%;background:var(--ink);transform:translateX(-8px);box-shadow:0 0 0 4px rgba(255,255,255,.12)}
+#intro{position:fixed;inset:0;z-index:8;display:flex;align-items:center;padding:calc(var(--safe-t) + 70px) var(--gr) calc(var(--safe-b) + 40px) var(--gl);background:linear-gradient(90deg,rgba(3,5,10,.92) 0%,rgba(3,5,10,.6) 40%,rgba(3,5,10,0) 75%);transition:opacity .6s}
+#intro.gone{opacity:0;pointer-events:none}
+.card{max-width:560px}
+.card h1{font-size:clamp(48px,7.4vw,92px);line-height:.98;letter-spacing:-.035em;margin:0 0 18px;font-weight:800}
+.card p{font-size:17px;color:var(--mute);margin:0 0 26px;max-width:46ch}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{border:0;border-radius:999px;padding:14px 24px;font-weight:700;font-size:15px;cursor:pointer;display:inline-flex;gap:10px;align-items:center}
+.btn.pri{background:var(--ink);color:#05070e}
+.btn.sec{background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.load{margin-top:18px;font-size:13px;color:var(--faint);display:flex;gap:10px;align-items:center}
+.load .bar{width:160px;height:3px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+.load .bar b{display:block;height:100%;width:0;background:var(--acc)}
+.legend{margin-top:26px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);max-width:520px}
+.legend span{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.legend i{width:9px;height:9px;border-radius:2px}
+#xbar{position:fixed;left:var(--gl);top:calc(var(--safe-t) + 66px);z-index:4;display:none;flex-direction:column;gap:10px;max-width:min(560px,calc(100vw - 32px))}
+#xbar.on{display:flex}
+#xbar .seg{flex-wrap:wrap;border-radius:16px}
+#xbar .seg button{padding:6px 11px;font-size:12.5px}
+.ramp{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute)}
+.ramp b{height:6px;width:160px;border-radius:3px;display:block}
+.ramp input{width:170px;accent-color:var(--acc)}
+#hint{font-size:13px;color:var(--faint)}
+#dossier{position:fixed;right:var(--gr);top:calc(var(--safe-t) + 66px);bottom:calc(var(--safe-b) + 150px);width:min(400px,40vw);z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(16px);overflow:auto;padding:20px 20px 24px;transform:translateX(calc(100% + 40px));transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#dossier.open{transform:none}
+.dhead{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+.tile{width:66px;height:66px;border-radius:12px;border:2px solid;display:grid;place-items:center;font-size:30px;font-weight:800;position:relative;flex:none;background:rgba(255,255,255,.03)}
+.tile small{position:absolute;top:4px;left:7px;font-size:11px;font-weight:600}
+.dhead h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.05}
+.dhead p{margin:3px 0 0;color:var(--mute);font-size:13px}
+.close{position:absolute;top:14px;right:14px}
+#dossier h3{font-size:13px;color:var(--faint);margin:18px 0 6px;font-weight:700}
+#dossier .desc{font-size:14.5px;color:#d6ddf2;margin:0}
+.props{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px;margin:0}
+.props div{border-top:1px solid var(--line);padding-top:6px}
+.props dt{font-size:11.5px;color:var(--faint);font-weight:600}
+.props dd{margin:1px 0 0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.lines{display:flex;flex-wrap:wrap;gap:6px}
+.lines span{font-size:12.5px;padding:3px 7px;border-radius:6px;background:rgba(255,255,255,.05);display:inline-flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.lines i{width:8px;height:8px;border-radius:50%}
+.src{font-size:12px;color:var(--faint);margin-top:18px}
+#sync{position:fixed;right:var(--gr);top:calc(var(--safe-t) + 62px);z-index:11;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;backdrop-filter:blur(16px)}
+#sync h4{margin:0 0 8px;font-size:15px}
+#sync p{margin:0 0 12px;color:var(--mute);font-size:13px}
+#sync label{display:flex;justify-content:space-between;font-size:13px;font-weight:600;margin-bottom:4px}
+#sync input[type=range]{width:100%;accent-color:var(--acc);margin-bottom:12px}
+#sync .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+#sync .btn{padding:9px 14px;font-size:13px}
+#tapinfo{font-size:13px;color:var(--acc);min-height:1.2em}
+#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 128px);transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);padding:10px 16px;border-radius:999px;font-size:14px;z-index:7;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+.explore #readout,.intro #readout{opacity:0}
+#readout.blank .stats,#readout.blank .zrow{display:none}
+@media (max-width:760px){
+  #readout{top:calc(var(--safe-t) + 60px);bottom:auto;width:auto;right:var(--gr)}
+  #rname{font-size:38px;margin:2px 0 8px}
+  .scrim{top:0;bottom:auto;width:100%;height:44vh;background:linear-gradient(to bottom,rgba(3,5,10,.94) 0%,rgba(3,5,10,.78) 45%,rgba(3,5,10,0) 100%)}
+  #intro{align-items:flex-end;background:linear-gradient(to top,rgba(3,5,10,.96) 52%,rgba(3,5,10,.55) 75%,rgba(3,5,10,0) 100%)}
+  .card h1{font-size:46px;margin-bottom:12px}
+  .card p{font-size:15.5px;margin-bottom:18px}
+  .legend{display:none}
+  .intro #dock{opacity:0;pointer-events:none}
+  .dopen #xbar{display:none}
+  .stats{gap:6px 14px}
+  .stats dd{font-size:13.5px}
+  .stats div:nth-child(n+3){display:none}
+  .specrow{grid-template-columns:1fr}
+  .trail{display:none}
+  #dossier{left:var(--gl);right:var(--gr);width:auto;top:auto;bottom:calc(var(--safe-b) + 128px);max-height:42vh;transform:translateY(calc(100% + 160px))}
+  .brand small{display:none}
+  .pill{width:36px;padding:0;justify-content:center}
+  .pill span{display:none}
+  #bFull{display:none}
+  .seg button{padding:7px 11px}
+  #xbar{top:calc(var(--safe-t) + 60px)}
+}
+@media (prefers-reduced-motion:reduce){#dossier,#intro{transition:none}}
+</style>
+
+<canvas id="gl" aria-label="3D periodic table"></canvas>
+<div class="vig"></div>
+<div class="scrim"></div>
+
+<header class="top">
+  <div class="brand">The Elements <small>Tom Lehrer, 1959</small></div>
+  <div class="ctrls">
+    <div class="seg" role="group" aria-label="Mode">
+      <button id="mSong" aria-pressed="true">Song</button>
+      <button id="mExplore" aria-pressed="false">Explore</button>
+    </div>
+    <button class="pill" id="bInstall" hidden title="Install as an app" aria-label="Install as an app"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg><span>Install</span></button>
+    <button class="icon" id="bSync" title="Sync and audio" aria-label="Sync and audio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button>
+    <button class="icon" id="bFull" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+</header>
+
+<section id="readout" aria-live="polite">
+  <div class="zrow"><b id="rz">—</b><span><i class="dot" id="rdot"></i> <span id="rcat"></span></span></div>
+  <div id="rname">The Elements</div>
+  <dl class="stats">
+    <div><dt>Atomic mass</dt><dd id="rmass">—</dd></div>
+    <div><dt>Electron shells</dt><dd class="shells" id="rsh"></dd></div>
+    <div><dt>Configuration</dt><dd id="rcfg">—</dd></div>
+    <div><dt>Discovered</dt><dd id="ryr">—</dd></div>
+  </dl>
+  <div id="caption"></div>
+</section>
+
+<div id="xbar">
+  <div class="seg" role="group" aria-label="Colour tiles by" id="heat"></div>
+  <div class="ramp" id="ramp"></div>
+  <div id="hint">Drag to orbit, scroll to zoom, click any element.</div>
+</div>
+
+<aside id="dossier" aria-label="Element details"></aside>
+
+<footer id="dock">
+  <div class="specrow">
+    <div class="spec">
+      <div class="lab"><span id="specLab">Visible emission lines</span><span>380–750 nm</span></div>
+      <canvas id="spec"></canvas>
+    </div>
+    <div class="trail"><span id="trail" style="display:contents"></span><b id="count">0 of 102</b></div>
+  </div>
+  <div class="transport">
+    <button id="play" aria-label="Play"><svg viewBox="0 0 24 24" fill="currentColor" id="playIcon"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+    <span class="time" id="tnow">0:00</span>
+    <div id="track" aria-label="Song position"><div class="rail"></div><div class="fill" id="fill"></div><div id="ticks"></div><div class="head" id="head"></div></div>
+    <span class="time" id="tdur">1:26</span>
+  </div>
+</footer>
+
+<section id="intro">
+  <div class="card">
+    <h1>The Elements</h1>
+    <p>Tom Lehrer's 1959 patter song names all 102 elements known at the time in under a minute and a half. Each one lights up, builds its atom and shows its real light as he sings it.</p>
+    <div class="btns">
+      <button class="btn pri" id="go" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>Play the song</button>
+      <button class="btn sec" id="goX">Explore the table</button>
+    </div>
+    <div class="load" id="load"><span class="bar"><b id="loadbar"></b></span><span id="loadtxt">Loading the recording…</span></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<div id="sync" hidden>
+  <h4>Sync and audio</h4>
+  <p>Cue times come from aligning each sung element name to this recording. Nudge them if the picture feels early or late on your speakers.</p>
+  <label for="lead">Visual lead <span id="leadv">50 ms</span></label>
+  <input type="range" id="lead" min="-250" max="300" step="10" value="50">
+  <div class="row"><button class="btn sec" id="tapBtn">Re-time by tapping</button><button class="btn sec" id="resetCues">Restore aligned timings</button></div>
+  <div id="tapinfo"></div>
+  <div class="row"><label class="btn sec" for="file" style="cursor:pointer;margin:0">Use another recording</label><input type="file" id="file" accept="audio/*" hidden></div>
+  <p style="margin:0">Timings match the 2000 <i>Remains of Tom Lehrer</i> track. Another recording will need re-timing: start the song, press Re-time, then tap T (or the button) on each element as it is sung.</p>
+</div>
+<div id="ihelp" hidden role="dialog" aria-label="Install help"></div>
+<div id="update" hidden><span>A new version is ready.</span><button id="reload">Reload</button></div>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/geometries/RoundedBoxGeometry.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp = (x,a,b) => Math.min(b, Math.max(a, x));
+const lerp = (a,b,t) => a + (b-a)*t;
+const smooth = t => t*t*(3-2*t);
+const fmt = s => { s = Math.max(0, s); return Math.floor(s/60) + ':' + String(Math.floor(s%60)).padStart(2,'0'); };
+const store = { get(k,d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} } };
+
+const CATS = [
+  ['Alkali metal','#ff5d5d'], ['Alkaline earth metal','#ff9b42'], ['Transition metal','#4d8dff'], ['Post-transition metal','#2dd4bf'],
+  ['Metalloid','#a3e635'], ['Reactive nonmetal','#facc15'], ['Halogen','#22d3ee'], ['Noble gas','#8b8cf8'], ['Lanthanide','#f472b6'], ['Actinide','#c084fc']
+];
+const lin = hex => new THREE.Color(hex).convertSRGBToLinear();
+
+/* ---------- wavelength (nm) to colour ---------- */
+function wl2rgb(w){
+  let r=0,g=0,b=0;
+  if(w<440){ r=-(w-440)/60; b=1; } else if(w<490){ g=(w-440)/50; b=1; } else if(w<510){ g=1; b=-(w-510)/20; }
+  else if(w<580){ r=(w-510)/70; g=1; } else if(w<645){ r=1; g=-(w-645)/65; } else { r=1; }
+  let f = w<420 ? .3+.7*(w-380)/40 : w>700 ? .3+.7*(780-w)/80 : 1;
+  f = clamp(f, 0, 1);
+  return [r*f, g*f, b*f];
+}
+const css = a => `rgb(${a.map(v=>Math.round(clamp(v,0,1)*255)).join(',')})`;
+
+let EL = [], CUES = [], ALIGNED = [], BEATS = [], CODA = null;
+const byZ = z => EL[z-1];
+
+/* ---------- renderer & scene ---------- */
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:false, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+const scene = new THREE.Scene();
+scene.background = lin('#03050a');
+scene.fog = new THREE.FogExp2(lin('#03050a'), 0.012);
+const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 500);
+camera.position.set(0, -6, 60);
+const rt = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType, samples: 4 });
+const composer = new THREE.EffectComposer(renderer, rt);
+composer.addPass(new THREE.RenderPass(scene, camera));
+const bloom = new THREE.UnrealBloomPass(new THREE.Vector2(256,256), 0.85, 0.5, 0.76);
+composer.addPass(bloom);
+[bloom.renderTargetBright, ...bloom.renderTargetsHorizontal, ...bloom.renderTargetsVertical].forEach(r => { r.texture.type = THREE.HalfFloatType; });
+composer.addPass(new THREE.ShaderPass({
+  uniforms:{ tDiffuse:{ value:null } },
+  vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){ vec4 c = texture2D(tDiffuse, vUv); vec3 s = mix(c.rgb*12.92, 1.055*pow(max(c.rgb,0.), vec3(1./2.4)) - .055, step(.0031308, c.rgb));
+      s += (h(gl_FragCoord.xy) + h(gl_FragCoord.yx + 3.7) - 1.0) / 255.0; gl_FragColor = vec4(s, 1.); }`
+}));
+scene.add(new THREE.AmbientLight(0xffffff, 0.35));
+const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-4, 6, 8); scene.add(key);
+const atomLight = new THREE.PointLight(0xffffff, 1.4, 12, 2); scene.add(atomLight);
+
+const controls = new THREE.OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08; controls.minDistance = 4; controls.maxDistance = 90; controls.enabled = false;
+
+/* ---------- layout ---------- */
+const PITCH = 1.16;
+function tilePos(e, out = new THREE.Vector3()){
+  const fb = e.y >= 9 ? 0.55 : 0;
+  return out.set((e.x - 9.5) * PITCH, (4.6 - e.y) * PITCH - fb, 0);
+}
+const TABLE_C = new THREE.Vector3(0, -1.25, 0);
+
+/* ---------- tile atlas ---------- */
+const CELL = 256, GC = 12, GR = 10;
+function buildAtlas(){
+  const c = document.createElement('canvas'); c.width = CELL*GC; c.height = CELL*GR;
+  const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0,0,c.width,c.height);
+  g.globalCompositeOperation = 'lighter'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  const F = '"Google Sans",Figtree,system-ui,sans-serif';
+  EL.forEach((e,i) => {
+    const x0 = (i%GC)*CELL, y0 = Math.floor(i/GC)*CELL;
+    const gr = g.createLinearGradient(x0, y0, x0+CELL, y0+CELL);
+    gr.addColorStop(0, 'rgb(0,0,150)'); gr.addColorStop(1, 'rgb(0,0,10)');
+    g.fillStyle = gr; rr(g, x0+12, y0+12, CELL-24, CELL-24, 26); g.fill();
+    g.strokeStyle = 'rgb(0,255,0)'; g.lineWidth = 7; rr(g, x0+14, y0+14, CELL-28, CELL-28, 24); g.stroke();
+    g.fillStyle = 'rgb(200,0,0)'; g.font = `600 34px ${F}`; g.textAlign = 'left'; g.fillText(e.z, x0+34, y0+64);
+    g.textAlign = 'center'; g.fillStyle = 'rgb(255,0,0)'; g.font = `800 ${e.s.length>2?84:104}px ${F}`; g.fillText(e.s, x0+CELL/2, y0+160);
+    g.fillStyle = 'rgb(165,0,0)'; let fs = 25; g.font = `600 ${fs}px ${F}`;
+    while(g.measureText(e.n).width > CELL-50 && fs > 14){ fs--; g.font = `600 ${fs}px ${F}`; }
+    g.fillText(e.n, x0+CELL/2, y0+196);
+    g.fillStyle = 'rgb(110,0,0)'; g.font = `500 21px ${F}`; g.fillText(e.m ? (e.m >= 100 ? e.m.toFixed(2) : e.m.toFixed(3)).replace(/\.?0+$/,'') : '', x0+CELL/2, y0+226);
+  });
+  const t = new THREE.CanvasTexture(c); t.anisotropy = renderer.capabilities.getMaxAnisotropy(); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter;
+  return t;
+}
+function rr(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+
+/* ---------- tiles (one instanced mesh, custom glass shader) ---------- */
+let tiles, aCol, aState, tileBase = [], tileS = [];
+const TILE_D = 0.16;
+function buildTiles(atlas){
+  const geo = new THREE.RoundedBoxGeometry(1, 1, TILE_D, 3, 0.08);
+  const N = EL.length;
+  const cell = new Float32Array(N*2); aCol = new THREE.InstancedBufferAttribute(new Float32Array(N*3), 3); aState = new THREE.InstancedBufferAttribute(new Float32Array(N*4), 4);
+  aCol.setUsage(THREE.DynamicDrawUsage); aState.setUsage(THREE.DynamicDrawUsage);
+  EL.forEach((e,i) => { cell[i*2] = i%GC; cell[i*2+1] = Math.floor(i/GC); });
+  geo.setAttribute('aCell', new THREE.InstancedBufferAttribute(cell, 2));
+  geo.setAttribute('aCol', aCol); geo.setAttribute('aState', aState);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    uniforms: { uAtlas:{ value: atlas }, uGrid:{ value: new THREE.Vector2(GC, GR) }, uFog:{ value: scene.background } },
+    vertexShader: `
+      attribute vec2 aCell; attribute vec3 aCol; attribute vec4 aState;
+      varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vCol; varying vec4 vS; varying vec2 vCell; varying float vFront; varying float vDepth;
+      void main(){
+        vUv = uv; vCol = aCol; vS = aState; vCell = aCell; vFront = normal.z;
+        vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        vN = normalize(mat3(modelMatrix * instanceMatrix) * normal);
+        vV = normalize(cameraPosition - wp.xyz);
+        vec4 mv = viewMatrix * wp; vDepth = -mv.z;
+        gl_Position = projectionMatrix * mv;
+      }`,
+    fragmentShader: `
+      uniform sampler2D uAtlas; uniform vec2 uGrid; uniform vec3 uFog;
+      varying vec2 vUv; varying vec3 vN; varying vec3 vV; varying vec3 vCol; varying vec4 vS; varying vec2 vCell; varying float vFront; varying float vDepth;
+      void main(){
+        float glow = vS.x, lit = vS.y, ghost = vS.z, hov = vS.w;
+        float fres = pow(1.0 - clamp(dot(normalize(vN), normalize(vV)), 0.0, 1.0), 3.0);
+        vec3 body = vec3(0.010, 0.013, 0.026);
+        float edge = 0.10 + 0.42*lit + 2.4*glow + 0.5*hov;
+        vec3 col;
+        if(vFront > 0.92){
+          vec2 cuv = vec2((vCell.x + vUv.x) / uGrid.x, 1.0 - (vCell.y + 1.0 - vUv.y) / uGrid.y);
+          vec3 m = texture2D(uAtlas, cuv).rgb;
+          col = body + vCol * m.b * (0.02 + 0.16*lit + 0.9*glow);
+          col += vCol * m.g * edge;
+          col += vec3(1.0) * m.r * (0.16 + 0.42*lit + 0.3*glow + 0.3*hov);
+        } else {
+          col = body * 1.6 + vCol * (0.035 + 0.12*lit + 0.9*glow);
+        }
+        col += vCol * fres * (0.05 + 0.2*lit + 0.9*glow);
+        float fogf = 1.0 - exp(-pow(0.012 * vDepth, 2.0));
+        col = mix(col, uFog, fogf);
+        gl_FragColor = vec4(col, 1.0 - ghost * 0.86);
+      }`
+  });
+  tiles = new THREE.InstancedMesh(geo, mat, N);
+  tiles.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  EL.forEach((e,i) => { tileBase.push(tilePos(e)); tileS.push({ glow:0, lit:0, ghost:0, hov:0, lift:0, ext:0, wave:0, pop:0 }); });
+  scene.add(tiles);
+}
+
+/* ---------- backdrop glow (the active element's light) ---------- */
+const glowMat = new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  uniforms:{ uP:{ value:new THREE.Vector2() }, uC:{ value:new THREE.Color(0,0,0) }, uI:{ value:0 } },
+  vertexShader:`varying vec2 vP; void main(){ vP = (modelMatrix*vec4(position,1.)).xy; gl_Position = projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.); }`,
+  fragmentShader:`uniform vec2 uP; uniform vec3 uC; uniform float uI; varying vec2 vP;
+    void main(){ float d = length(vP-uP); float g = exp(-d*d/7.0)*0.55 + exp(-d*d/40.0)*0.16; float base = exp(-dot(vP,vP)/500.0)*0.03;
+      gl_FragColor = vec4(uC*g*uI + vec3(0.12,0.16,0.35)*base, 1.0); }`
+});
+const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(160, 110), glowMat); backdrop.position.z = -2.2; scene.add(backdrop);
+
+/* ---------- dust ---------- */
+const dust = (() => {
+  const n = 1400, p = new Float32Array(n*3); let s = 7;
+  const rnd = () => (s = s*16807 % 2147483647) / 2147483647;
+  for(let i=0;i<n;i++){ p[i*3] = (rnd()-.5)*90; p[i*3+1] = (rnd()-.5)*60; p[i*3+2] = -30 + rnd()*48; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p,3));
+  const m = new THREE.PointsMaterial({ size:0.06, color:lin('#8ea6ff'), transparent:true, opacity:0.35, depthWrite:false, blending:THREE.AdditiveBlending });
+  const pts = new THREE.Points(g, m); scene.add(pts); return pts;
+})();
+
+/* ---------- atom ---------- */
+const atom = new THREE.Group(); scene.add(atom);
+const spin = new THREE.Group(); atom.add(spin);
+const NMAX = 300, EMAX = 120;
+const nuc = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 18, 14), new THREE.MeshStandardMaterial({ roughness:0.38, metalness:0.05 }), NMAX);
+nuc.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(NMAX*3), 3);
+spin.add(nuc);
+const PROTON = lin('#ff5b4d'), NEUTRON = lin('#9fb0d6');
+const rings = [], ringQ = [];
+const TILT = [[1.25,0.15],[0.45,1.05],[1.95,0.55],[0.95,2.2],[1.55,2.95],[0.25,0.45],[2.45,1.65]];
+for(let k=0;k<7;k++){
+  const m = new THREE.ShaderMaterial({
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+    uniforms:{ uPhase:{value:0}, uCount:{value:1}, uA:{value:0}, uC:{value:new THREE.Color(1,1,1)} },
+    vertexShader:`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader:`uniform float uPhase, uCount, uA; uniform vec3 uC; varying vec3 vP;
+      void main(){ float th = atan(vP.y, vP.x); float f = fract((th - uPhase) / 6.2831853 * uCount);
+        float tail = pow(f, 7.0); gl_FragColor = vec4(uC * (0.32 + 1.8*tail) * uA, 1.0); }`
+  });
+  const r = new THREE.Mesh(new THREE.TorusGeometry(1, 0.0085, 6, 360), m);
+  r.rotation.set(TILT[k][0], TILT[k][1], 0); spin.add(r); rings.push(r);
+  r.updateMatrix(); ringQ.push(new THREE.Quaternion().setFromEuler(r.rotation));
+}
+const eMat = new THREE.MeshBasicMaterial({ color:new THREE.Color(3,3,3) });
+const elec = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 10), eMat, EMAX);
+elec.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(EMAX*3), 3);
+spin.add(elec);
+const A = { el:null, shells:[], radii:[], omega:[], phase:[], scale:1, pop:1, born:0, col:new THREE.Color(1,1,1), hue:new THREE.Color(1,1,1), nN:0, alpha:0, pos:new THREE.Vector3(), tPos:new THREE.Vector3() };
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color();
+
+function emissionColor(e){
+  if(!e.sp || !e.sp.length) return lin(CATS[e.c][1]);
+  let r=0,g=0,b=0;
+  e.sp.forEach(([w,i]) => { const c = wl2rgb(w); const k = i*i; r += c[0]*k; g += c[1]*k; b += c[2]*k; });
+  const mx = Math.max(r,g,b) || 1; const c = new THREE.Color(r/mx, g/mx, b/mx);
+  const hsl = {}; c.getHSL(hsl); c.setHSL(hsl.h, Math.min(1, hsl.s*1.15 + .1), 0.55);
+  return c.convertSRGBToLinear();
+}
+function rngFor(seed){ let s = seed*9301 + 49297; return () => (s = s*16807 % 2147483647) / 2147483647; }
+function setAtom(e){
+  if(A.el === e) return;
+  A.el = e; A.born = simNow; A.pop = 0;
+  A.shells = e.sh.slice(); A.hue.copy(emissionColor(e));
+  const N = Math.min(NMAX, Math.max(1, e.iso || Math.round(e.m || e.z*2)));
+  const Z = e.z, rn = 0.085, R = rn * 1.18 * Math.cbrt(N);
+  const rnd = rngFor(e.z); const kinds = []; for(let i=0;i<N;i++) kinds.push(i < Z ? 1 : 0);
+  for(let i=N-1;i>0;i--){ const j = Math.floor(rnd()*(i+1)); [kinds[i],kinds[j]] = [kinds[j],kinds[i]]; }
+  for(let i=0;i<N;i++){
+    const r = N === 1 ? 0 : R * Math.cbrt((i+0.5)/N); const di = (i*7919) % N;
+    const y = 1 - 2*(di+0.5)/N, rr = Math.sqrt(1-y*y), th = di * 2.39996323;
+    _v.set(Math.cos(th)*rr*r, y*r, Math.sin(th)*rr*r);
+    _m.compose(_v, _q.identity(), _s.setScalar(rn)); nuc.setMatrixAt(i, _m);
+    nuc.setColorAt(i, kinds[i] ? PROTON : NEUTRON);
+  }
+  nuc.count = N; nuc.instanceMatrix.needsUpdate = true; nuc.instanceColor.needsUpdate = true;
+  const n = A.shells.length, r1 = R + 0.34, gap = 0.3;
+  A.radii = A.shells.map((_,k) => r1 + k*gap);
+  A.omega = A.radii.map(r => 2.4 / Math.pow(r, 1.5));
+  A.phase = A.shells.map((_,k) => rnd()*6.283);
+  const outer = A.radii[n-1];
+  A.scale = (1.5 + n*0.1) / outer;
+  rings.forEach((r,k) => { r.visible = k < n; if(k<n){ r.scale.setScalar(A.radii[k]); r.material.uniforms.uCount.value = A.shells[k]; r.material.uniforms.uC.value.copy(A.hue); } });
+  let c = 0; for(let k=0;k<n;k++) c += A.shells[k]; elec.count = Math.min(EMAX, c);
+  const ec = _c.copy(A.hue).lerp(new THREE.Color(1,1,1), 0.5).multiplyScalar(1.3 * clamp(Math.sqrt(30 / Math.max(1, e.z)), 0.6, 1));
+  for(let i=0;i<elec.count;i++) elec.setColorAt(i, ec); elec.instanceColor.needsUpdate = true;
+  atomLight.color.copy(A.hue);
+  burst(e);
+}
+function updateAtom(dt, now){
+  if(!A.el) return;
+  A.pop = Math.min(1, A.pop + dt / 0.32);
+  const p = A.pop, back = 1 + 2.2*Math.pow(p-1,3) + 1.2*Math.pow(p-1,2);
+  const s = A.scale * (0.55 + 0.45*clamp(back,0,1.2)) * A.alpha;
+  A.pos.lerp(A.tPos, 1 - Math.exp(-dt*14));
+  atom.position.copy(A.pos); atom.scale.setScalar(Math.max(0.0001, s));
+  atomLight.position.copy(A.pos); atomLight.intensity = 1.6 * A.alpha;
+  spin.rotation.y += dt*0.22; spin.rotation.x = Math.sin(now*0.3)*0.12;
+  let idx = 0; const n = A.shells.length, eSize = 0.03;
+  for(let k=0;k<n;k++){
+    A.phase[k] += A.omega[k]*dt;
+    const ring = rings[k], u = ring.material.uniforms, cnt = A.shells[k];
+    const appear = clamp((p*1.4 - k*0.07), 0, 1);
+    u.uPhase.value = A.phase[k]; u.uA.value = (k === n-1 ? 1.0 : 0.62) * appear * A.alpha;
+    for(let j=0;j<cnt && idx<EMAX;j++,idx++){
+      const th = A.phase[k] + j*6.2831853/cnt, r = A.radii[k] * lerp(0.4, 1, smooth(appear));
+      _v.set(Math.cos(th)*r, Math.sin(th)*r, 0).applyQuaternion(ringQ[k]);
+      _m.compose(_v, _q.identity(), _s.setScalar(eSize * (k === n-1 ? 1.25 : 1) * appear)); elec.setMatrixAt(idx, _m);
+    }
+  }
+  elec.instanceMatrix.needsUpdate = true;
+}
+
+/* ---------- photon burst ---------- */
+const PMAX = 900;
+const photons = (() => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PMAX*3),3));
+  g.setAttribute('aVel', new THREE.BufferAttribute(new Float32Array(PMAX*3),3));
+  g.setAttribute('aCol', new THREE.BufferAttribute(new Float32Array(PMAX*3),3));
+  g.setAttribute('aBorn', new THREE.BufferAttribute(new Float32Array(PMAX).fill(-99),1));
+  const m = new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{ uT:{value:0}, uPx:{value:1} },
+    vertexShader:`attribute vec3 aVel; attribute vec3 aCol; attribute float aBorn; uniform float uT, uPx; varying vec3 vC; varying float vA;
+      void main(){ float age = uT - aBorn; vA = age < 0. || age > 1.1 ? 0. : (1.0 - age/1.1); vec3 p = position + aVel * (age - 0.35*age*age);
+        vC = aCol; vec4 mv = modelViewMatrix * vec4(p,1.); gl_PointSize = vA > 0. ? max(1.5, uPx * 0.085 * (0.5+vA) / -mv.z) : 0.; gl_Position = projectionMatrix*mv; }`,
+    fragmentShader:`varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord-.5; float k = exp(-dot(d,d)*18.); gl_FragColor = vec4(vC*k*vA*1.5,1.); }` });
+  const pts = new THREE.Points(g, m); pts.frustumCulled = false; scene.add(pts); return pts;
+})();
+let pHead = 0;
+function burst(e){
+  if(!e.sp || !e.sp.length || A.alpha < .3) return;
+  const g = photons.geometry, P = g.attributes.position, V = g.attributes.aVel, C = g.attributes.aCol, B = g.attributes.aBorn;
+  const now = simNow, n = 30 + e.sp.length*3, rnd = rngFor(e.z*31 + Math.floor(now*10));
+  const tot = e.sp.reduce((s,l)=>s+l[1],0);
+  for(let i=0;i<n;i++){
+    let pick = rnd()*tot, L = e.sp[0]; for(const l of e.sp){ pick -= l[1]; if(pick<=0){ L = l; break; } }
+    const c = wl2rgb(L[0]); _c.setRGB(c[0],c[1],c[2]).convertSRGBToLinear();
+    const u = rnd()*2-1, th = rnd()*6.283, rr = Math.sqrt(1-u*u), sp = 1.6 + rnd()*2.8;
+    P.setXYZ(pHead, A.tPos.x, A.tPos.y, A.tPos.z); V.setXYZ(pHead, Math.cos(th)*rr*sp, u*sp, Math.sin(th)*rr*sp*0.6 + 0.4);
+    C.setXYZ(pHead, _c.r, _c.g, _c.b); B.setX(pHead, now + rnd()*0.08);
+    pHead = (pHead + 1) % PMAX;
+  }
+  P.needsUpdate = V.needsUpdate = C.needsUpdate = B.needsUpdate = true;
+}
+
+/* ---------- audio & clock ---------- */
+const audio = new Audio(); audio.preload = 'auto';
+let lead = store.get('e3d.lead', 50) / 1000, dur = 86.49, songEnded = false;
+const mode = { m:'intro', sel:null, finaleAt:-1 };
+function songTime(){ return (window.__T != null ? window.__T : audio.currentTime) + lead; }
+function playing(){ return window.__T != null ? true : !audio.paused; }
+
+function cueIndex(t){ let lo = 0, hi = CUES.length-1, r = -1; while(lo<=hi){ const mid = (lo+hi)>>1; if(CUES[mid].t <= t){ r = mid; lo = mid+1; } else hi = mid-1; } return r; }
+let revealOrder = [];
+
+/* ---------- camera director ---------- */
+const cam = { p:new THREE.Vector3(0,-6,60), vp:new THREE.Vector3(), t:new THREE.Vector3(0,0,0), vt:new THREE.Vector3(), look:new THREE.Vector3() };
+const want = { p:new THREE.Vector3(), t:new THREE.Vector3(), wp:3.2, wt:4.5 };
+function spring(x, v, xt, w, dt){
+  const f = 1 + 2*dt*w, oo = w*w, hoo = dt*oo, hhoo = dt*hoo, det = 1/(f + hhoo);
+  const nx = (f*x + dt*v + hhoo*xt) * det, nv = (v + hoo*(xt - x)) * det; return [nx, nv];
+}
+function springV(a, va, b, w, dt){ for(const k of ['x','y','z']){ const r = spring(a[k], va[k], b[k], w, dt); a[k] = r[0]; va[k] = r[1]; } }
+function aspect(){ return innerWidth / innerHeight; }
+function overviewDist(){ const a = aspect(), tf = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)); return Math.max(24, (21*1.12/2) / (tf*a), (12.8*1.15/2)/tf); }
+function closeMul(){ const a = aspect(); return a < 1.1 ? Math.max(1, 1.0/a) : 1; }
+function sph(target, d, az, el, out){ return out.set(target.x + d*Math.sin(az)*Math.cos(el), target.y + d*Math.sin(el), target.z + d*Math.cos(az)*Math.cos(el)); }
+const tmpT = new THREE.Vector3();
+function atomSpot(e, out){ tilePos(e, out); return out.add(new THREE.Vector3(0, 1.45, 1.9)); }
+
+function director(t, dt, now){
+  const portrait = aspect() < 1.1;
+  if(mode.m === 'explore'){
+    if(mode.flying){
+      springV(cam.p, cam.vp, want.p, 3.6, dt); springV(cam.t, cam.vt, want.t, 4.6, dt);
+      camera.position.copy(cam.p); controls.target.copy(cam.t); camera.lookAt(cam.t);
+      if(cam.p.distanceTo(want.p) < 0.05 && cam.vp.length() < 0.05){ mode.flying = false; controls.enabled = true; }
+    } else { controls.update(); cam.p.copy(camera.position); cam.t.copy(controls.target); cam.vp.set(0,0,0); cam.vt.set(0,0,0); }
+    return;
+  }
+  const first = CUES.length ? CUES[0].t : 9.5, i = cueIndex(t), OD = overviewDist();
+  let shift = 0, wp = 3.0, wt = 4.2;
+  if(mode.m === 'intro' || t < first - 0.9){
+    const k = mode.m === 'intro' ? 0 : smooth(clamp(t / (first - 0.9), 0, 1));
+    want.t.copy(TABLE_C);
+    if(mode.m === 'intro'){ sph(TABLE_C, OD*(portrait ? 1.12 : 1.02), (portrait ? -0.1 : -0.28) + Math.sin(now*0.08)*0.12, -0.12 + Math.sin(now*0.05)*0.05, want.p); shift = portrait ? 0 : 0.34; wp = 0.8; }
+    else { sph(TABLE_C, lerp(OD*1.7, OD*1.06, k), lerp(-0.5, -0.1, k), lerp(-0.28, 0.02, k), want.p); wp = 1.6; }
+    wt = 2;
+  } else if(CODA && t >= CODA.start - 0.6){
+    if(t < CODA.finale){
+      const k = clamp((t - CODA.start) / (CODA.finale - CODA.start), 0, 1);
+      want.t.set(2.0, -2.2, 0.8);
+      let cz = null; for(let r = revealOrder.length-1; r >= 0; r--) if(t >= revealOrder[r].t){ cz = revealOrder[r].z; break; }
+      if(cz){ atomSpot(byZ(cz), tmpT); want.t.lerp(tmpT, 0.55); }
+      sph(want.t, OD*lerp(0.56, 0.62, k) * closeMul(), lerp(0.18, 0.04, k), lerp(0.06, 0.12, k), want.p); wp = 2.4; wt = 3.2; shift = portrait ? 0 : 0.16;
+    } else {
+      const k = smooth(clamp((t - CODA.finale) / 2.2, 0, 1));
+      want.t.copy(TABLE_C); sph(TABLE_C, OD*lerp(1.05, 1.28, k), lerp(0.05, -0.06, k), lerp(0.08, 0.03, k), want.p); wp = 2.6; wt = 3; shift = portrait ? 0 : 0.16;
+    }
+  } else {
+    const c = CUES[Math.max(0,i)], next = CUES[i+1];
+    const gapNext = next ? next.t - c.t : 99;
+    const inBreak = gapNext > 1.3 && t > c.t + 0.75;
+    if(inBreak){
+      const into = (t - c.t - 0.75) / (gapNext - 0.75);
+      want.t.copy(TABLE_C);
+      const swing = gapNext > 4 ? lerp(-0.45, 0.42, smooth(into)) : 0.1*Math.sin(i);
+      sph(TABLE_C, OD * (gapNext > 4 ? 0.92 : 1.0), swing, gapNext > 4 ? 0.16 - 0.1*into : 0.06, want.p);
+      wp = gapNext > 4 ? 1.5 : 2.2; wt = 2.4;
+    } else {
+      const lo = Math.max(0,i-1), hi = Math.min(CUES.length-1, i+2);
+      const pace = (CUES[hi].t - CUES[lo].t) / Math.max(1, hi-lo);
+      const close = smooth(clamp((pace - 0.27) / 0.3, 0, 1));
+      const here = tilePos(byZ(c.z), new THREE.Vector3());
+      const jp = i > 0 ? here.distanceTo(tilePos(byZ(CUES[i-1].z), tmpT)) : 0;
+      const jn = next && gapNext < 1.3 ? here.distanceTo(tilePos(byZ(next.z), tmpT)) : 0;
+      const jump = Math.max(jp*0.8, jn);
+      const d = Math.min(Math.max(lerp(18, 10.5, close), 7 + 1.15*jump), OD*0.92) * closeMul();
+      atomSpot(byZ(c.z), tmpT); want.t.copy(here).lerp(tmpT, 0.5);
+      if(next && gapNext < 1.3){ const ant = smooth(clamp((t - c.t)/gapNext, 0, 1)) * 0.3; atomSpot(byZ(next.z), tmpT); tmpT.add(tilePos(byZ(next.z), _s)).multiplyScalar(0.5); want.t.lerp(tmpT, ant); }
+      const az = 0.24*Math.sin(i*0.73) + (portrait ? 0 : 0.06), el = 0.07 + 0.07*Math.sin(i*1.31);
+      sph(want.t, d, az, el, want.p);
+      wp = lerp(2.6, 4.2, close); wt = lerp(3.4, 6.0, close); shift = portrait ? 0 : 0.16;
+    }
+  }
+  springV(cam.p, cam.vp, want.p, wp, dt); springV(cam.t, cam.vt, want.t, wt, dt);
+  camera.position.copy(cam.p);
+  const fwd = _v.copy(cam.t).sub(cam.p); const d = fwd.length(); fwd.normalize();
+  const right = _s.crossVectors(fwd, camera.up).normalize();
+  cam.look.copy(cam.t).addScaledVector(right, -shift*d*0.42);
+  if(portrait) cam.look.y -= d*(mode.m === 'intro' ? 0.2 : 0.05);
+  camera.lookAt(cam.look);
+}
+
+/* ---------- per-frame tile states ---------- */
+const HEAT = [
+  { k:'fam', n:'Family' }, { k:'en', n:'Electronegativity', f:e=>e.en, u:'Pauling' }, { k:'r', n:'Radius', f:e=>e.r, u:'pm' },
+  { k:'mp', n:'Melting point', f:e=>e.mp, u:'K' }, { k:'d', n:'Density', f:e=>e.d && e.d > 0 ? Math.log10(e.d) : null, u:'g/cm³ (log)', raw:e=>e.d },
+  { k:'yr', n:'Discovered', f:e=>e.yr || 1600, u:'year' }, { k:'ph', n:'State', u:'K' }
+];
+let heat = 'fam', heatT = 298;
+const RAMP = ['#1d2b8f','#2563eb','#06b6d4','#34d399','#facc15','#fb923c','#ef4444'].map(lin);
+function ramp(v){ v = clamp(v,0,1)*(RAMP.length-1); const i = Math.min(RAMP.length-2, Math.floor(v)); return _c.copy(RAMP[i]).lerp(RAMP[i+1], v-i); }
+function heatColors(){
+  const h = HEAT.find(x => x.k === heat); const vals = h.f ? EL.map(h.f) : null;
+  let mn = Infinity, mx = -Infinity; if(vals) vals.forEach(v => { if(v != null){ mn = Math.min(mn,v); mx = Math.max(mx,v); } });
+  EL.forEach((e,i) => {
+    let c, ext = 0;
+    if(heat === 'fam') c = lin(CATS[e.c][1]);
+    else if(heat === 'ph'){
+      const ph = phaseAt(e, heatT); c = lin(ph === 'Solid' ? '#7aa7ff' : ph === 'Liquid' ? '#2dd4bf' : ph === 'Gas' ? '#ff7a59' : '#3a4256');
+    } else {
+      const v = vals[i]; if(v == null){ c = lin('#2a3145'); } else { const n = (v-mn)/(mx-mn||1); c = ramp(n).clone(); ext = n; }
+    }
+    aCol.setXYZ(i, c.r, c.g, c.b); tileS[i].extT = mode.m === 'explore' ? ext : 0;
+  });
+  aCol.needsUpdate = true; drawRamp(h, mn, mx);
+}
+function phaseAt(e, T){ if(e.mp == null && e.bp == null) return null; if(e.mp != null && T < e.mp) return 'Solid'; if(e.bp != null && T >= e.bp) return 'Gas'; if(e.mp == null) return T < e.bp ? 'Solid' : 'Gas'; return 'Liquid'; }
+
+function updateTiles(t, dt, now){
+  const song = mode.m !== 'explore' && mode.m !== 'intro';
+  const i = cueIndex(t);
+  const brk = song && i >= 0 && CUES[i+1] && CUES[i+1].t - CUES[i].t > 1.3 && t > CUES[i].t + 0.75;
+  const activeZ = song && i >= 0 && !brk && !(CODA && t >= CODA.start - 0.6) ? CUES[i].z : null;
+  const coda = song && CODA && t >= CODA.start - 0.6;
+  let codaZ = null;
+  if(coda && t < CODA.finale){ for(let k = revealOrder.length-1; k >= 0; k--) if(t >= revealOrder[k].t){ codaZ = revealOrder[k].z; break; } }
+  const sungT = {}; if(song) for(let k=0;k<=i;k++) sungT[CUES[k].z] = CUES[k].t;
+  const first = CUES.length ? CUES[0].t : 9.5;
+  const selZ = mode.m === 'explore' && mode.sel ? mode.sel.z : null;
+  EL.forEach((e, idx) => {
+    const S = tileS[idx];
+    let g = 0, lit = 0, ghost = 0, lift = 0;
+    if(mode.m === 'intro'){ lit = 0.62; const w = Math.sin(now*0.9 - e.x*0.35); g = w > 0.96 ? (w-0.96)*8 : 0; }
+    else if(mode.m === 'explore'){ lit = 1; g = e.z === selZ ? 0.85 : 0; lift = e.z === selZ ? 0.5 : 0; }
+    else {
+      if(e.z <= 102){ lit = sungT[e.z] != null ? 1 : 0; if(e.z === activeZ){ g = 1; lift = 0.6; } }
+      else { const r = revealOrder.find(o => o.z === e.z); const on = coda && r && t >= r.t; ghost = on ? 0 : 1; lit = on ? 1 : 0; if(e.z === codaZ){ g = 1; lift = 0.6; } }
+      if(t < first){ const b = BEATS[Math.min(BEATS.length-1, e.x-1)] || 0; const age = t - b; if(age > 0 && age < 1.2) g = Math.max(g, 0.55*Math.exp(-age*3.2)); lit = 0.15; }
+      if(coda && t >= CODA.finale){ const age = t - CODA.finale - (e.x-1)*0.06; lit = 1; if(age > 0 && age < 1.6) g = Math.max(g, 0.7*Math.exp(-age*2.2)); }
+      if(!coda && i >= 0){ const c = CUES[i], nx = CUES[i+1]; if(nx && nx.t - c.t > 4 && t > c.t + 0.75){ const bt = BEATS.find(b => b > t - 0.5 && b <= t); if(bt != null && lit) g = Math.max(g, 0.25*Math.exp(-(t-bt)*5)); } }
+    }
+    const atk = g > S.glow ? 32 : 5.5;
+    S.glow += (g - S.glow) * (1 - Math.exp(-dt*atk));
+    S.lit += (lit - S.lit) * (1 - Math.exp(-dt*(lit > S.lit ? 18 : 6)));
+    S.ghost += (ghost - S.ghost) * (1 - Math.exp(-dt*8));
+    S.lift += (lift - S.lift) * (1 - Math.exp(-dt*16));
+    S.ext += ((S.extT || 0) - S.ext) * (1 - Math.exp(-dt*6));
+    S.hov += ((hoverZ === e.z ? 1 : 0) - S.hov) * (1 - Math.exp(-dt*14));
+    aState.setXYZW(idx, S.glow, S.lit, S.ghost, S.hov);
+    const depth = 1 + S.ext*6, sc = 1 + S.lift*0.16;
+    _v.copy(tileBase[idx]); _v.z += S.lift + (depth-1)*TILE_D/2;
+    _m.compose(_v, _q.identity(), _s.set(sc, sc, depth)); tiles.setMatrixAt(idx, _m);
+  });
+  aState.needsUpdate = true; tiles.instanceMatrix.needsUpdate = true;
+
+  let showZ = selZ || activeZ || codaZ;
+  if(mode.m === 'explore' && !selZ) showZ = null;
+  if(showZ){ const e = byZ(showZ); setAtom(e); atomSpot(e, A.tPos); if(A.alpha < 0.01) A.pos.copy(A.tPos); }
+  const aTarget = showZ ? 1 : 0;
+  A.alpha += (aTarget - A.alpha) * (1 - Math.exp(-dt*(aTarget ? 10 : 4)));
+  atom.visible = A.alpha > 0.01;
+  const gp = glowMat.uniforms; if(showZ){ gp.uP.value.set(A.tPos.x, A.tPos.y); gp.uC.value.lerp(A.hue, 1 - Math.exp(-dt*8)); }
+  gp.uI.value += ((showZ ? 0.2 : 0.0) - gp.uI.value) * (1 - Math.exp(-dt*5));
+  return { activeZ, codaZ, i, coda, brk };
+}
+
+/* ---------- HUD ---------- */
+const ui = { z:null, i:-2 };
+function setReadout(e, caption){
+  $('#readout').classList.toggle('blank', !e);
+  if(!e){ $('#rz').textContent = ''; $('#rcat').textContent = ''; $('#rdot').style.background = 'transparent'; $('#rname').textContent = 'The Elements'; ['#rmass','#rcfg','#ryr'].forEach(s => $(s).textContent = '—'); $('#rsh').innerHTML = ''; $('#caption').textContent = caption || ''; return; }
+  $('#rz').textContent = e.z; $('#rcat').textContent = CATS[e.c][0] + (e.ph ? ', ' + e.ph.toLowerCase() : '');
+  $('#rdot').style.background = CATS[e.c][1];
+  $('#rname').textContent = e.n;
+  $('#rmass').textContent = e.m ? (e.pred ? '[' + Math.round(e.m) + ']' : +e.m.toFixed(4)) + ' u' : '—';
+  $('#rsh').innerHTML = e.sh.map(n => `<span>${n}</span>`).join('');
+  $('#rcfg').textContent = e.cfg;
+  $('#ryr').textContent = e.yr ? e.yr : 'Ancient';
+  $('#caption').textContent = caption || '';
+}
+function drawSpectrum(e, k = 1){
+  const c = $('#spec'), dpr = Math.min(2, devicePixelRatio || 1), W = c.clientWidth, H = c.clientHeight;
+  if(c.width !== Math.round(W*dpr)){ c.width = Math.round(W*dpr); c.height = Math.round(H*dpr); }
+  const g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const x = w => (w-380)/(750-380)*W;
+  for(let px=0; px<W; px+=2){ const w = 380 + px/W*370; g.fillStyle = css(wl2rgb(w)); g.globalAlpha = 0.07; g.fillRect(px, 0, 2, H); }
+  g.globalAlpha = 1; g.fillStyle = 'rgba(255,255,255,.18)'; g.font = '11px Figtree,system-ui,sans-serif';
+  [400,450,500,550,600,650,700].forEach(w => { g.fillRect(x(w), H-6, 1, 6); if(W > 420 || w % 100 === 0) g.fillText(w, x(w)+3, H-3); });
+  if(!e){ return; }
+  if(!e.sp || !e.sp.length){ g.fillStyle = 'rgba(200,210,240,.55)'; g.font = '13px Figtree,system-ui,sans-serif'; g.fillText(e.z > 99 ? 'No visible lines measured: only atoms at a time have ever been made' : 'No lines recorded between 380 and 750 nm', 12, H/2+4); return; }
+  const top = []; e.sp.slice().sort((a,b) => b[1]-a[1]).forEach(l => { if(top.length < 3 && l[0] >= 380 && l[0] <= 750 && top.every(w => Math.abs(x(w) - x(l[0])) > 46)) top.push(l[0]); });
+  e.sp.forEach(([w,inten]) => {
+    if(w < 380 || w > 750) return;
+    const X = x(w), h = (H-10) * (0.35 + 0.65*inten) * k, col = css(wl2rgb(w));
+    g.shadowColor = col; g.shadowBlur = 10*k; g.fillStyle = col; g.globalAlpha = 0.25 + 0.75*inten;
+    g.fillRect(X-1, H-8-h, 2.2, h); g.shadowBlur = 0; g.globalAlpha = 1;
+    if(top.includes(w) && k > 0.9 && W > 380){ g.fillStyle = 'rgba(235,240,255,.85)'; g.font = '600 11px Figtree,system-ui,sans-serif'; const s = w.toFixed(1); const tw = g.measureText(s).width; g.fillText(s, clamp(X - tw/2, 2, W - tw - 2), 11); }
+  });
+}
+let specAnim = { e:null, t0:0 };
+function hud(t, st, now){
+  $('#tnow').textContent = fmt(t - lead); const f = clamp((t - lead)/dur, 0, 1);
+  $('#fill').style.width = (f*100) + '%'; $('#head').style.left = (f*100) + '%';
+  const showZ = mode.m === 'explore' ? (mode.sel && mode.sel.z) : (st.activeZ || st.codaZ);
+  if(st.i !== ui.i){
+    ui.i = st.i; const n = Math.max(0, st.i+1);
+    $('#count').textContent = (st.coda ? 102 : n) + ' of 102';
+    document.querySelectorAll('#ticks i').forEach((el,k) => el.classList.toggle('on', k <= st.i));
+    const tr = []; for(let k = Math.max(0, st.i-5); k <= st.i; k++) if(k >= 0){ const e = byZ(CUES[k].z); tr.push(`<span class="${k===st.i?'now':''}" style="${k===st.i?'color:'+CATS[e.c][1]:''}">${esc(e.s)}</span>`); }
+    $('#trail').innerHTML = mode.m === 'song' ? tr.join('') : '';
+  }
+  if(showZ !== ui.z){
+    ui.z = showZ; const e = showZ ? byZ(showZ) : null;
+    let cap = '';
+    if(e && st.codaZ === showZ) cap = `Discovered ${e.yr}, after the song was written`;
+    else if(e && e.rad) cap = e.hl ? `Radioactive. Longest-lived isotope: ${e.iso} (half-life ${e.hl})` : 'Radioactive';
+    if(mode.m === 'song' || mode.m === 'intro') setReadout(e, cap);
+    specAnim = { e, t0: now }; $('#specLab').textContent = e ? `${e.n}: visible emission lines` : 'Visible emission lines';
+  }
+  if(st.brk && ui.brk !== st.i && mode.m === 'song'){ ui.brk = st.i; const n = st.i + 1; setReadout(null, ''); $('#rname').textContent = `${n} named`; $('#caption').textContent = `${102 - n} still to come.`; }
+  if(!st.brk) ui.brk = null;
+  if(!showZ && mode.m === 'song' && !st.coda){
+    const i = st.i, c = CUES[i], nx = CUES[i+1];
+    if(i < 0) $('#caption').textContent = t > 0.5 ? 'Words and music by Tom Lehrer, to the tune of Sullivan\u2019s \u201cMajor-General\u2019s Song\u201d' : '';
+  }
+  if(st.coda && t >= CODA.finale && ui.fin !== true){ ui.fin = true; setReadout(null, '118 elements are known today. Sixteen were made after this song was written.'); $('#rname').textContent = '118 known today'; }
+  if(!(st.coda && t >= CODA.finale)) ui.fin = false;
+  const k = clamp((now - specAnim.t0)/0.35, 0, 1);
+  if(k < 1 || specAnim.drawn !== specAnim.e){ drawSpectrum(specAnim.e, smooth(k)); if(k >= 1) specAnim.drawn = specAnim.e; }
+}
+
+/* ---------- dossier ---------- */
+function K(v){ return v == null ? '—' : `${(+v).toFixed(v<100?2:0)} K <span style="color:var(--faint)">(${Math.round(v-273.15)} °C)</span>`; }
+function openDossier(e){
+  const c = CATS[e.c][1];
+  const den = e.d == null ? '—' : (e.ph === 'Gas' ? (e.d*1000).toPrecision(3) + ' g/L' : (+e.d).toPrecision(3) + ' g/cm³') + (e.pred ? ' (predicted)' : '');
+  const props = [
+    ['Atomic number', e.z], ['Atomic mass', e.m ? (e.pred ? '[' + Math.round(e.m) + ']' : +e.m.toFixed(4)) + ' u' : '—'],
+    ['State at 25 °C', e.ph || 'Unknown'], ['Density', den], ['Melting point', K(e.mp)], ['Boiling point', K(e.bp)],
+    ['Electronegativity', e.en ?? '—'], ['1st ionization', e.ie ? e.ie + ' eV' : '—'], ['Atomic radius', e.r ? e.r + ' pm' : '—'],
+    ['Oxidation states', e.ox && e.ox.length ? e.ox.map(o => (o>0?'+':'')+o).join(', ') : '—'],
+    ['Crystal structure', e.lat || '—'], ['Crust abundance', e.crust != null ? (e.crust >= 1 ? Math.round(+(+e.crust).toPrecision(3)).toLocaleString('en-US') : (+e.crust).toPrecision(2)) + ' mg/kg' : '—'],
+    ['Protons, neutrons', `${e.z}, ${Math.max(0,(e.iso||0) - e.z)}`], ['Isotope shown', (e.iso ? e.s + '-' + e.iso : '—') + (e.hl ? `, t½ ${e.hl}` : '')]
+  ];
+  const lines = e.sp && e.sp.length ? `<div class="lines">${e.sp.slice().sort((a,b)=>b[1]-a[1]).map(l => `<span><i style="background:${css(wl2rgb(l[0]))}"></i>${l[0].toFixed(2)} nm${l[2] ? ' (ion)' : ''}</span>`).join('')}</div>` : `<p class="desc" style="color:var(--mute)">${e.z > 99 ? 'No visible lines have been measured. Only a handful of atoms have ever been made.' : 'No strong lines recorded between 380 and 780 nm.'}</p>`;
+  const inSong = e.z <= 102 ? `Sung ${ordinal(CUES.findIndex(c => c.z === e.z) + 1)} in the song.` : `Not in the song: discovered in ${e.yr}.`;
+  $('#dossier').innerHTML = `
+    <button class="icon close" id="dClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="dhead"><div class="tile" style="border-color:${c};color:${c}"><small>${e.z}</small>${esc(e.s)}</div>
+      <div><h2>${esc(e.n)}</h2><p>${esc(CATS[e.c][0])}, ${esc(e.b)}-block, period ${e.p}${e.g ? ', group ' + e.g : ''}</p></div></div>
+    <p class="desc">${esc(e.desc || 'A synthetic superheavy element; its chemistry is mostly predicted.')}</p>
+    <h3>Properties</h3>
+    <dl class="props">${props.map(([a,b]) => `<div><dt>${esc(a)}</dt><dd>${typeof b === 'string' && b.includes('<span') ? b : esc(b)}</dd></div>`).join('')}
+      <div style="grid-column:1/-1"><dt>Electron configuration</dt><dd>${esc(e.cfg)} <span style="color:var(--faint)">shells ${e.sh.join(', ')}</span></dd></div></dl>
+    <h3>Discovery</h3>
+    <p class="desc">${e.yr ? esc(e.yr) : 'Known since antiquity'}${e.disc && !/ancient/i.test(e.disc) ? ' by ' + esc(e.disc.replace(/\.$/,'')) : ''}${e.loc ? ', ' + esc(e.loc.split(',')[0]) : ''}. ${esc(inSong)}</p>
+    ${e.orig ? `<h3>Name</h3><p class="desc">${esc(e.orig)}</p>` : ''}
+    ${e.uses ? `<h3>Uses</h3><p class="desc">${esc(e.uses)}</p>` : ''}
+    <h3>Strongest visible lines</h3>${lines}
+    <p class="src">Properties: mendeleev (Python periodic table). Lines: NIST Handbook of Basic Atomic Spectroscopic Data, neutral atom unless marked.</p>`;
+  $('#dossier').classList.add('open');
+  $('#dClose').onclick = () => select(null);
+}
+function ordinal(n){ const s = ['th','st','nd','rd'], v = n % 100; return n + (s[(v-20)%10] || s[v] || s[0]); }
+
+/* ---------- interaction ---------- */
+const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let hoverZ = null, downAt = null;
+function pick(ev){
+  const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left)/r.width)*2-1, -((ev.clientY - r.top)/r.height)*2+1);
+  ray.setFromCamera(ptr, camera); const h = ray.intersectObject(tiles); return h.length ? EL[h[0].instanceId] : null;
+}
+canvas.addEventListener('pointermove', ev => { if(mode.m !== 'explore') return; const e = pick(ev); hoverZ = e ? e.z : null; canvas.style.cursor = e ? 'pointer' : 'grab'; });
+canvas.addEventListener('pointerdown', ev => { downAt = [ev.clientX, ev.clientY]; });
+canvas.addEventListener('pointerup', ev => {
+  if(!downAt || Math.hypot(ev.clientX-downAt[0], ev.clientY-downAt[1]) > 6) return;
+  if(mode.m !== 'explore') return;
+  const e = pick(ev); select(e);
+});
+function select(e){
+  mode.sel = e;
+  document.body.classList.toggle('dopen', !!e);
+  if(e){ openDossier(e); atomSpot(e, tmpT); tilePos(e, want.t).lerp(tmpT, 0.55); const wide = innerWidth > 760, d = 12.5*closeMul();
+    sph(want.t, d, wide ? -0.2 : 0, 0.1, want.p);
+    const sv = wide ? new THREE.Vector3(2.2, 0, 0) : new THREE.Vector3(0, -0.24 * 2 * d * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), 0);
+    want.t.add(sv); want.p.add(sv);
+  } else { $('#dossier').classList.remove('open'); want.t.copy(TABLE_C); sph(TABLE_C, overviewDist(), 0, 0.05, want.p); }
+  mode.flying = true; controls.enabled = false;
+}
+function setMode(m){
+  document.body.classList.remove('intro');
+  if(m === 'explore'){
+    mode.m = 'explore'; document.body.classList.add('explore'); $('#xbar').classList.add('on');
+    controls.target.copy(cam.t); mode.flying = false; controls.enabled = true;
+    if(!mode.sel){ want.t.copy(TABLE_C); sph(TABLE_C, overviewDist(), 0, 0.05, want.p); mode.flying = true; controls.enabled = false; }
+  } else {
+    mode.m = 'song'; document.body.classList.remove('explore'); $('#xbar').classList.remove('on'); controls.enabled = false; mode.sel = null; hoverZ = null;
+    $('#dossier').classList.remove('open'); heat = 'fam'; renderHeatButtons(); heatColors();
+  }
+  $('#mSong').setAttribute('aria-pressed', mode.m !== 'explore'); $('#mExplore').setAttribute('aria-pressed', mode.m === 'explore');
+  ui.z = -1; ui.i = -2;
+}
+function renderHeatButtons(){
+  $('#heat').innerHTML = HEAT.map(h => `<button data-k="${h.k}" aria-pressed="${h.k===heat}">${esc(h.n)}</button>`).join('');
+  $('#heat').querySelectorAll('button').forEach(b => b.onclick = () => { heat = b.dataset.k; renderHeatButtons(); heatColors(); });
+}
+function drawRamp(h, mn, mx){
+  const el = $('#ramp');
+  if(heat === 'fam'){ el.innerHTML = ''; return; }
+  if(heat === 'ph'){
+    el.innerHTML = `<input type="range" id="temp" min="0" max="6000" step="10" value="${heatT}" aria-label="Temperature"><span id="tv">${heatT} K (${Math.round(heatT-273.15)} °C)</span>
+      <span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#7aa7ff"></i> Solid</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#2dd4bf"></i> Liquid</span><span><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:#ff7a59"></i> Gas</span>`;
+    $('#temp').oninput = ev => { heatT = +ev.target.value; $('#tv').textContent = `${heatT} K (${Math.round(heatT-273.15)} °C)`; heatColors(); };
+    return;
+  }
+  const show = v => h.k === 'd' ? (10**v).toPrecision(2) : h.k === 'yr' ? Math.round(v) : Math.round(v*100)/100;
+  el.innerHTML = `<span>${esc(show(mn))}</span><b style="background:linear-gradient(90deg,${['#1d2b8f','#2563eb','#06b6d4','#34d399','#facc15','#fb923c','#ef4444'].join(',')})"></b><span>${esc(show(mx))} ${esc(h.u.replace(' (log)',''))}</span>`;
+}
+
+/* ---------- transport ---------- */
+function setPlayIcon(){ $('#playIcon').innerHTML = audio.paused ? '<path d="M7 4.5v15l13-7.5z"/>' : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>'; $('#play').setAttribute('aria-label', audio.paused ? 'Play' : 'Pause'); }
+async function play(){ try{ if(songEnded || audio.currentTime >= dur - 0.3){ audio.currentTime = 0; songEnded = false; if(mode.m === 'explore') setMode('song'); } await audio.play(); }catch(err){ toast('Tap play again to start the audio'); } setPlayIcon(); }
+function togglePlay(){ if(audio.paused){ if(mode.m === 'intro') start(); else play(); } else { audio.pause(); setPlayIcon(); } }
+audio.addEventListener('ended', () => { songEnded = true; setPlayIcon(); setTimeout(() => { if(audio.paused && mode.m === 'song'){ setMode('explore'); toast('Click any element to explore it'); } }, 1600); });
+audio.addEventListener('pause', setPlayIcon); audio.addEventListener('play', setPlayIcon);
+audio.addEventListener('loadedmetadata', () => { if(isFinite(audio.duration)) { dur = audio.duration; $('#tdur').textContent = fmt(dur); buildTicks(); } });
+function start(){ $('#intro').classList.add('gone'); setMode('song'); audio.currentTime = 0; cam.vp.set(0,0,0); play(); }
+$('#go').onclick = start;
+$('#goX').onclick = () => { $('#intro').classList.add('gone'); setMode('explore'); };
+$('#play').onclick = togglePlay;
+$('#mSong').onclick = () => { if(mode.m === 'intro') return start(); setMode('song'); };
+$('#mExplore').onclick = () => { $('#intro').classList.add('gone'); setMode('explore'); };
+$('#bFull').onclick = () => { try{ if(document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(()=>{}); }catch(e){} };
+$('#bSync').onclick = () => { $('#ihelp').hidden = true; $('#sync').hidden = !$('#sync').hidden; };
+const track = $('#track');
+function seekFrom(ev){ const r = track.getBoundingClientRect(); const f = clamp((ev.clientX - r.left)/r.width, 0, 1); audio.currentTime = f*dur; songEnded = false; if(mode.m === 'intro'){ $('#intro').classList.add('gone'); setMode('song'); } }
+track.addEventListener('pointerdown', ev => { track.setPointerCapture(ev.pointerId); seekFrom(ev); track.onpointermove = seekFrom; });
+track.addEventListener('pointerup', () => { track.onpointermove = null; });
+function buildTicks(){ $('#ticks').innerHTML = CUES.map(c => `<i style="left:${c.t/dur*100}%;background:${CATS[byZ(c.z).c][1]}"></i>`).join(''); ui.i = -2; }
+addEventListener('keydown', ev => {
+  if(ev.target.tagName === 'INPUT') return;
+  if(ev.code === 'Space'){ ev.preventDefault(); togglePlay(); }
+  else if(ev.key === 'e' || ev.key === 'E') setMode(mode.m === 'explore' ? 'song' : 'explore');
+  else if(ev.key === 'Escape'){ if(!$('#ihelp').hidden) $('#ihelp').hidden = true; else if(!$('#sync').hidden) $('#sync').hidden = true; else if(mode.sel) select(null); }
+  else if((ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') && mode.m === 'explore'){ const z = mode.sel ? mode.sel.z : 0; select(byZ(clamp(z + (ev.key === 'ArrowRight' ? 1 : -1), 1, 118))); }
+  else if((ev.key === 't' || ev.key === 'T') && tapping) tap();
+});
+
+/* ---------- sync tools ---------- */
+$('#lead').value = Math.round(lead*1000); $('#leadv').textContent = Math.round(lead*1000) + ' ms';
+$('#lead').oninput = ev => { lead = +ev.target.value/1000; $('#leadv').textContent = ev.target.value + ' ms'; store.set('e3d.lead', +ev.target.value); };
+let tapping = false, taps = [];
+$('#tapBtn').onclick = () => {
+  if(!tapping){ tapping = true; taps = []; $('#tapBtn').textContent = 'Tap (or press T)'; $('#tapinfo').textContent = 'Play the song from the start and tap on each element as it is sung.'; if(audio.paused){ audio.currentTime = 0; setMode('song'); $('#intro').classList.add('gone'); play(); } }
+  else tap();
+};
+function tap(){
+  taps.push(+audio.currentTime.toFixed(3)); const n = taps.length;
+  $('#tapinfo').textContent = `${n} of 102 tapped${n <= 102 ? ': ' + byZ(ALIGNED[n-1].z).n : ''}`;
+  if(n >= 102){ CUES = ALIGNED.map((c,k) => ({ t:taps[k], z:c.z })); store.set('e3d.cues', CUES.map(c => c.t)); tapping = false; $('#tapBtn').textContent = 'Re-time by tapping'; $('#tapinfo').textContent = 'Saved your timings in this browser.'; buildTicks(); }
+}
+$('#resetCues').onclick = () => { CUES = ALIGNED.map(c => ({...c})); store.set('e3d.cues', null); tapping = false; $('#tapBtn').textContent = 'Re-time by tapping'; $('#tapinfo').textContent = 'Using the aligned timings.'; buildTicks(); };
+$('#file').onchange = ev => { const f = ev.target.files[0]; if(!f) return; audio.src = URL.createObjectURL(f); toast('Loaded ' + f.name + '. Re-time it if the cues drift.'); };
+let toastT; function toast(s){ const el = $('#toast'); el.textContent = s; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3200); }
+
+/* ---------- resize & loop ---------- */
+function resize(){
+  const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h);
+  bloom.resolution.set(w/2, h/2); camera.aspect = w/h; camera.updateProjectionMatrix();
+  photons.material.uniforms.uPx.value = h * renderer.getPixelRatio() / 2 / Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+  specAnim.drawn = null;
+}
+addEventListener('resize', resize);
+let last = performance.now(), simNow = 0;
+function loop(nowMs){
+  if(window.__manual){ last = nowMs; requestAnimationFrame(loop); return; }
+  step(nowMs/1000, Math.min(0.05, (nowMs - last)/1000)); last = nowMs;
+  requestAnimationFrame(loop);
+}
+window.__frame = (t, dt) => { window.__T = t; step(t, dt); };
+function step(now, dt){
+  simNow = now;
+  const t = songTime();
+  director(t, dt, now);
+  const st = updateTiles(t, dt, now);
+  updateAtom(dt, now);
+  photons.material.uniforms.uT.value = simNow;
+  dust.rotation.y = Math.sin(now*0.02)*0.05; dust.position.y = Math.sin(now*0.05)*0.6;
+  hud(t, st, now);
+  composer.render();
+}
+
+/* ---------- installable app (only when served as the PWA build) ---------- */
+const PWA = !!document.querySelector('link[rel="manifest"]') && window.top === window.self;
+const UA = navigator.userAgent;
+const isIOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(UA);
+const isFirefox = /Firefox|FxiOS/i.test(UA);
+const isSafari = /Safari/i.test(UA) && !/Chrome|Chromium|CriOS|FxiOS|EdgiOS|Edg\/|OPR\//i.test(UA);
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || matchMedia('(display-mode: minimal-ui)').matches || navigator.standalone === true;
+let installEvt = null;
+const SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+const DOTS = '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+function installHelp(){
+  let body;
+  if(isIOS) body = `<ol><li>Tap <span class="kbd">${SHARE} Share</span> in the browser bar.</li><li>Scroll down and tap <span class="kbd">Add to Home Screen</span>.</li><li>Tap <span class="kbd">Add</span>. It opens full screen and plays offline.</li></ol>`;
+  else if(isSafari) body = `<ol><li>In the menu bar, choose <span class="kbd">File</span> then <span class="kbd">Add to Dock</span>.</li><li>Click <span class="kbd">Add</span>. It opens in its own window and plays offline.</li></ol>`;
+  else if(isAndroid) body = `<ol><li>Open the browser menu <span class="kbd">${DOTS}</span>.</li><li>Tap <span class="kbd">Install app</span> or <span class="kbd">Add to Home screen</span>.</li></ol>`;
+  else if(isFirefox) body = `<p>Firefox on desktop can't install web apps. Open this page in Chrome, Edge or Safari to install it. It still works here in the browser.</p>`;
+  else body = `<ol><li>Click the install icon at the right end of the address bar.</li><li>Or open the browser menu <span class="kbd">${DOTS}</span> and choose <span class="kbd">Install</span>.</li></ol><p>If it's already installed, the address bar shows an Open button instead.</p>`;
+  $('#ihelp').innerHTML = `<h4>Install The Elements</h4>${body}<button class="btn sec" id="ihOk" style="padding:9px 16px;font-size:13px">Got it</button>`;
+  $('#ihOk').onclick = () => { $('#ihelp').hidden = true; };
+  $('#sync').hidden = true; $('#ihelp').hidden = false;
+}
+if(PWA){
+  if(!isStandalone()) $('#bInstall').hidden = false;
+  addEventListener('beforeinstallprompt', ev => { ev.preventDefault(); installEvt = ev; if(!isStandalone()) $('#bInstall').hidden = false; });
+  addEventListener('appinstalled', () => { installEvt = null; $('#bInstall').hidden = true; $('#ihelp').hidden = true; toast('Installed. Open it from your home screen or app list.'); });
+  matchMedia('(display-mode: standalone)').addEventListener?.('change', ev => { if(ev.matches) $('#bInstall').hidden = true; });
+  $('#bInstall').onclick = async () => {
+    if(installEvt){ const ev = installEvt; installEvt = null; try{ await ev.prompt(); const r = await ev.userChoice; if(r && r.outcome === 'accepted') $('#bInstall').hidden = true; }catch(err){ installHelp(); } }
+    else if($('#ihelp').hidden) installHelp(); else $('#ihelp').hidden = true;
+  };
+  const secure = location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+  if('serviceWorker' in navigator && secure){
+    const hadController = !!navigator.serviceWorker.controller;
+    addEventListener('load', () => {
+      navigator.serviceWorker.register('sw.js', { updateViaCache:'none' }).catch(() => {});
+      let shown = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if(hadController && !shown){ shown = true; $('#update').hidden = false; } });
+      $('#reload').onclick = () => location.reload();
+    });
+  }
+}
+
+/* ---------- boot ---------- */
+async function loadAudio(){
+  if(window.__AUDIO__){ audio.src = window.__AUDIO__; ready(); return; }
+  try{
+    const r = await fetch('the-elements.mp3'); const total = +r.headers.get('content-length') || 2768606;
+    const rd = r.body.getReader(); const parts = []; let got = 0;
+    for(;;){ const { done, value } = await rd.read(); if(done) break; parts.push(value); got += value.length; $('#loadbar').style.width = Math.min(100, got/total*100) + '%'; $('#loadtxt').textContent = `Loading the recording… ${(got/1e6).toFixed(1)} of ${(total/1e6).toFixed(1)} MB`; }
+    audio.src = URL.createObjectURL(new Blob(parts, { type:'audio/mpeg' })); ready();
+  }catch(err){ $('#loadtxt').textContent = 'Could not load the recording. Use another recording from the sync menu.'; $('#go').disabled = false; }
+}
+function ready(){ $('#loadbar').style.width = '100%'; $('#loadtxt').textContent = 'Ready. Sound on.'; $('#go').disabled = false; }
+async function boot(){
+  const D = window.__DATA__;
+  const [els, cues] = D ? [D.elements, D.cues] : await Promise.all([fetch('elements.json').then(r => r.json()), fetch('cues.json').then(r => r.json())]);
+  EL = els; ALIGNED = cues.cues; BEATS = cues.beats; CODA = cues.coda;
+  const saved = store.get('e3d.cues', null);
+  CUES = ALIGNED.map((c,k) => ({ t: saved && saved.length === ALIGNED.length ? saved[k] : c.t, z: c.z }));
+  const later = EL.filter(e => e.z > 102).sort((a,b) => (a.yr - b.yr) || (a.z - b.z));
+  revealOrder = later.map((e,k) => ({ z:e.z, t: CODA.start + k*(CODA.end - CODA.start)/(later.length-1) }));
+  document.body.classList.add('intro');
+  $('#legend').innerHTML = CATS.map(([n,c]) => `<span><i style="background:${c}"></i>${esc(n)}</span>`).join('');
+  try{ await Promise.race([document.fonts.load('800 100px Figtree'), new Promise(r => setTimeout(r, 2500))]); }catch(e){}
+  buildTiles(buildAtlas()); heatColors(); renderHeatButtons(); buildTicks();
+  resize(); requestAnimationFrame(loop);
+  loadAudio();
+  if(location.hash === '#explore'){ $('#intro').classList.add('gone'); setMode('explore'); }
+  window.__setT = (t, m='song') => { window.__T = t; $('#intro').classList.add('gone'); if(mode.m !== m) setMode(m); };
+  window.__select = z => { $('#intro').classList.add('gone'); setMode('explore'); select(byZ(z)); };
+  window.__ready = true;
+}
+boot();
+}
+</script>
