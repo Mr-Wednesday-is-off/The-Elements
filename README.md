@@ -4,17 +4,20 @@ Tom Lehrer's "The Elements" (1959) played across a 3D periodic table. As each el
 
 It installs as an app (PWA) and plays offline once loaded.
 
+There are two views. **Showcase** (the default) follows the layout of Google DeepMind's Gemini demo: the atom in the middle, details on either side, and a glass 3D table along the bottom that lights up as the song goes. **Original** is the first version: a full-screen 3D table that the camera flies across as the song is sung. The ORIGINAL / Showcase button in the header switches between them without stopping the music, and the app remembers which one you used last. Add `#original` to the address to open straight into it.
+
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/app.html` | The one source page (also what the claude.ai artifact publishes) |
+| `src/app.html` | The Showcase page (also what the claude.ai artifact publishes) |
+| `src/original.html` | The Original view, which the Showcase page opens on top of itself and shares its audio with |
 | `src/elements.json` | Data for all 118 elements |
 | `src/cues.json` | Time of each sung element, from forced alignment of the recording |
 | `src/the-elements.mp3` | The recording the cues were aligned to |
 | `icons/`, `screenshots/` | App icons and the screenshots shown in install dialogs |
 | `vendor/` | Three.js r147 and the Figtree font, so the build needs no network |
-| `tools/build.py` | Builds `docs/` (the installable app) and `dist/The Elements 3D.html` (offline single file) |
+| `tools/build.py` | Builds `docs/` (the installable app) and `dist/The Elements 3D.html` (offline single file, both views included) |
 | `docs/` | The built app. Serve this folder. |
 
 ## Build
@@ -23,7 +26,7 @@ It installs as an app (PWA) and plays offline once loaded.
 python3 tools/build.py
 ```
 
-Edit `src/app.html`, then rebuild. Each build gives the service worker a new cache name, so installed copies pick up the change and show a "new version is ready" notice.
+Edit `src/app.html` or `src/original.html`, then rebuild. Each build gives the service worker a new cache name, so installed copies pick up the change and show a "new version is ready" notice.
 
 ## Run locally
 

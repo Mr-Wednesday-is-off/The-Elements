@@ -3,10 +3,12 @@
 
   python3 tools/build.py            -> docs/  (installable web app for GitHub Pages)
                                        dist/The Elements 3D.html  (offline single file)
+                                       dist/artifact/original.html  (second page for the claude.ai artifact)
 
-src/app.html is the one source page. It is also what the claude.ai artifact publishes,
-so it loads Three.js from a CDN and fonts from Google Fonts; this script swaps both
-for local copies and adds the app manifest, icons and service worker.
+src/app.html is the showcase page and src/original.html the original version, which the
+showcase page opens on top of itself (sharing its audio) when you press ORIGINAL. Both
+load Three.js from a CDN and fonts from Google Fonts, as the claude.ai artifact needs;
+this script swaps both for local copies and adds the app manifest, icons and service worker.
 """
 import base64, hashlib, json, re, shutil
 from pathlib import Path
@@ -42,17 +44,18 @@ def font_css(url_for):
         f'src:url({url_for(f)}) format("woff2")}}' for fam, w, f in faces) + '</style>\n'
 
 
+PAGES = ('app.html', 'original.html')
+
+
 def build_pwa():
     if DOCS.exists():
         shutil.rmtree(DOCS)
     (DOCS / 'lib').mkdir(parents=True)
-    title, body = split_page((SRC / 'app.html').read_text(encoding='utf-8'))
-    body = FONT_LINKS.sub('', body)
-    body = CDN.sub(lambda m: f'<script src="lib/three/{m.group(1)}"></script>', body)
-    for m in CDN.finditer((SRC / 'app.html').read_text(encoding='utf-8')):
-        dst = DOCS / 'lib' / 'three' / m.group(1)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(VENDOR / 'three' / m.group(1), dst)
+    for page in PAGES:
+        for m in CDN.finditer((SRC / page).read_text(encoding='utf-8')):
+            dst = DOCS / 'lib' / 'three' / m.group(1)
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(VENDOR / 'three' / m.group(1), dst)
     shutil.copy(VENDOR / 'three' / 'LICENSE', DOCS / 'lib' / 'three' / 'LICENSE')
     shutil.copytree(VENDOR / 'fonts', DOCS / 'fonts')
     shutil.copytree(ICONS, DOCS / 'icons', ignore=shutil.ignore_patterns('*.svg'))
@@ -62,7 +65,17 @@ def build_pwa():
     if (ROOT / 'screenshots').exists():
         shutil.copytree(ROOT / 'screenshots', DOCS / 'screenshots')
 
-    head = f'''<!doctype html>
+    for page, out, manifest in (('app.html', 'index.html', True), ('original.html', 'original.html', False)):
+        title, body = split_page((SRC / page).read_text(encoding='utf-8'))
+        body = FONT_LINKS.sub('', body)
+        body = CDN.sub(lambda m: f'<script src="lib/three/{m.group(1)}"></script>', body)
+        (DOCS / out).write_text(pwa_head(title, manifest) + body.strip() + '\n</body>\n</html>\n', encoding='utf-8')
+    write_manifest_and_sw()
+
+
+def pwa_head(title, manifest):
+    link = '<link rel="manifest" href="manifest.webmanifest">\n' if manifest else ''
+    return f'''<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -71,8 +84,7 @@ def build_pwa():
 <meta name="description" content="{DESC}">
 <meta name="theme-color" content="{BG}">
 <meta name="color-scheme" content="dark">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+{link}<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -85,8 +97,9 @@ def build_pwa():
 </head>
 <body>
 '''
-    (DOCS / 'index.html').write_text(head + body.strip() + '\n</body>\n</html>\n', encoding='utf-8')
 
+
+def write_manifest_and_sw():
     shots = []
     if (DOCS / 'screenshots' / 'wide.jpg').exists():
         shots.append({'src': 'screenshots/wide.jpg', 'sizes': '1600x900', 'type': 'image/jpeg', 'form_factor': 'wide',
@@ -149,7 +162,9 @@ self.addEventListener('fetch', e => {{
     return;
   }}
   if (req.mode === 'navigate') {{
-    e.respondWith(caches.match('index.html').then(hit => hit || fetch(req)));
+    e.respondWith(caches.match(req, {{ ignoreSearch: true }})
+      .then(hit => hit || (url.pathname.endsWith('.html') ? null : caches.match('index.html')))
+      .then(hit => hit || fetch(req)));
     return;
   }}
   e.respondWith(caches.match(req, {{ ignoreSearch: true }}).then(hit => hit || fetch(req).then(res => {{
@@ -164,26 +179,46 @@ self.addEventListener('fetch', e => {{
     print(f'docs/: {len(files)} files, {size/1e6:.2f} MB, cache {version}')
 
 
-def build_single():
-    DIST.mkdir(exist_ok=True)
-    title, body = split_page((SRC / 'app.html').read_text(encoding='utf-8'))
+def inline_page(page):
+    """A page with Three.js and the fonts inlined, so it needs no network."""
+    title, body = split_page((SRC / page).read_text(encoding='utf-8'))
     fonts = font_css(lambda f: 'data:font/woff2;base64,' + base64.b64encode((VENDOR / 'fonts' / f).read_bytes()).decode())
     body = FONT_LINKS.sub(fonts, body)
     body = CDN.sub(lambda m: '<script>\n' + (VENDOR / 'three' / m.group(1)).read_text(encoding='utf-8')
                    .replace('</script', '<\\/script') + '\n</script>', body)
+    return title, body
+
+
+def full_doc(title, body):
+    return ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
+            f'{title}\n</head>\n<body>\n{body.strip()}\n</body>\n</html>\n')
+
+
+def build_artifact_extra():
+    """original.html as its own full page, for publishing next to src/app.html in the artifact."""
+    out = DIST / 'artifact' / 'original.html'
+    out.parent.mkdir(parents=True, exist_ok=True)
+    title, body = split_page((SRC / 'original.html').read_text(encoding='utf-8'))
+    out.write_text(full_doc(title, body), encoding='utf-8')
+
+
+def build_single():
+    DIST.mkdir(exist_ok=True)
+    title, body = inline_page('app.html')
     data = {'elements': json.loads((SRC / 'elements.json').read_text()), 'cues': json.loads((SRC / 'cues.json').read_text())}
     audio = 'data:audio/mpeg;base64,' + base64.b64encode((SRC / 'the-elements.mp3').read_bytes()).decode()
+    orig = base64.b64encode(full_doc(*inline_page('original.html')).encode('utf-8')).decode()
     inject = ('<script>window.__DATA__=' + json.dumps(data, ensure_ascii=False, separators=(',', ':'))
-              + ';window.__AUDIO__="' + audio + '";</script>\n')
+              + ';window.__AUDIO__="' + audio + '";window.__ORIG__="' + orig + '";</script>\n')
     i = body.rfind('<script>\n{')
     body = body[:i] + inject + body[i:]
     out = DIST / 'The Elements 3D.html'
-    out.write_text('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-                   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n'
-                   f'{title}\n</head>\n<body>\n{body.strip()}\n</body>\n</html>\n', encoding='utf-8')
+    out.write_text(full_doc(title, body), encoding='utf-8')
     print(f'dist/{out.name}: {out.stat().st_size/1e6:.2f} MB')
 
 
 if __name__ == '__main__':
     build_pwa()
     build_single()
+    build_artifact_extra()
