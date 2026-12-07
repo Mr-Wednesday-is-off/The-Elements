@@ -6,6 +6,10 @@ It installs as an app (PWA) and plays offline once loaded.
 
 There are two views. **Showcase** (the default) follows the layout of Google DeepMind's Gemini demo: the atom in the middle, details on either side, and a glass 3D table along the bottom that lights up as the song goes. **Original** is the first version: a full-screen 3D table that the camera flies across as the song is sung. The ORIGINAL / Showcase button in the header switches between them without stopping the music, and the app remembers which one you used last. Add `#original` to the address to open straight into it.
 
+In Showcase, the switch under the element's name draws the atom either **Stylised** (glass lobes and rings, like the Gemini demo) or as **Real orbitals**. Real orbitals shows each occupied orbital as a cloud of places its electron is likely to be found, coloured by type (s blue, p warm, d violet, f green). The shapes are hydrogen-like orbitals; their sizes come from Slater's screening rules and are to scale with each other, so inner shells really are that small. The nucleus dot is enlarged, and heavy atoms' relativistic effects are left out. Press O to switch.
+
+On a phone, tap the periodic table to zoom it to a readable size: drag to pan, tap a tile to inspect it, and while the song plays it follows the element being sung.
+
 ## Layout
 
 | Path | What it is |
@@ -52,6 +56,6 @@ Then open http://localhost:8000. Installing and offline play need HTTPS or `loca
 ## Sources and licences
 
 - Element properties: [mendeleev](https://github.com/lmmentel/mendeleev) (MIT).
-- Emission lines: NIST Handbook of Basic Atomic Spectroscopic Data, strongest lines between 380 and 780 nm, neutral atom unless marked.
+- Emission lines: NIST Handbook of Basic Atomic Spectroscopic Data, strongest lines between 380 and 780 nm, neutral atom unless marked. Audited on 6 December 2026 against the Handbook's strong-line tables: all 843 lines match a listed line at the stated wavelength and ionisation stage, and every element includes its strongest visible line. The lists for C, Al, P, S, Kr and Bi were refilled with their strongest lines at that point. Astatine has no visible lines in the Handbook, and nothing past einsteinium is covered.
 - Three.js r147 (MIT, `vendor/three/LICENSE`). Figtree font (SIL Open Font License).
 - Song: words and music by Tom Lehrer, who released his songs, and the performing and recording rights to them, into the public domain in 2020 and 2022. The recording is the track from *The Remains of Tom Lehrer* (2000).

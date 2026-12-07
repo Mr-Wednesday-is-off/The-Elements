@@ -46,6 +46,18 @@ button{font:inherit;color:inherit}
 .sym{font:800 clamp(40px,7.4vh,74px)/1 var(--sans);color:var(--acc);letter-spacing:-.02em;margin:3px 0 4px;text-shadow:0 0 26px color-mix(in srgb,var(--acc) 60%,transparent)}
 .nm{font:700 12.5px var(--sans);letter-spacing:.22em;color:#f2f5fa}
 .sub{font:400 9.5px var(--mono);letter-spacing:.12em;color:var(--mute);margin-top:6px}
+.omode{display:inline-flex;align-items:center;margin-top:8px;border:1px solid var(--line);border-radius:999px;padding:2px;background:rgba(12,18,26,.55)}
+.omode button{border:0;background:none;color:var(--mute);font:700 8.5px var(--mono);letter-spacing:.13em;padding:4px 9px;border-radius:999px;cursor:pointer}
+.omode button:hover{color:var(--ink)}
+.omode button[aria-pressed="true"]{background:rgba(255,255,255,.13);color:var(--ink)}
+.okey{display:none;gap:8px;padding:0 9px 0 6px;font:600 9px var(--mono);color:#cfd6e2}
+.okey b{font-weight:600}
+.okey i{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:3px;vertical-align:1px}
+body.real .okey{display:inline-flex}
+body:not(.has3d) .omode{display:none}
+#tzClose{display:none;position:absolute;left:50%;bottom:calc(var(--safe-b) + 18px);transform:translateX(-50%);border:1px solid rgba(255,255,255,.2);background:rgba(12,18,26,.8);color:var(--ink);border-radius:999px;padding:9px 16px;font:700 10px var(--mono);letter-spacing:.14em;cursor:pointer;z-index:4}
+body.tzoom #tzClose{display:block}
+body.tzoom #details,body.tzoom .pth,body.tzoom #fb,body.tzoom .omode,body.tzoom #sheetbox{display:none!important}
 .panel{position:absolute;top:28vh;width:clamp(230px,17.5vw,320px)}
 .panel.l{left:var(--gl)}
 .panel.r{right:var(--gr)}
@@ -151,6 +163,10 @@ button{font:inherit;color:inherit}
     <div class="sym" id="tsym">Ar</div>
     <div class="nm" id="tname">ARGON</div>
     <div class="sub" id="tsub">NOBLE GAS</div>
+    <div class="omode hit" id="omode" role="group" aria-label="How to draw the atom" title="Real orbitals: each dot is a place an electron is likely to be found. Shapes are hydrogen-like orbitals; sizes use Slater's screening rules and are to scale, except the nucleus, which is enlarged. Press O to switch.">
+      <button data-o="styl" aria-pressed="true">STYLISED</button><button data-o="real" aria-pressed="false">REAL ORBITALS</button>
+      <span class="okey" aria-hidden="true"><b><i style="background:#5fb4ff"></i>s</b><b><i style="background:#ffa24c"></i>p</b><b><i style="background:#b48bff"></i>d</b><b><i style="background:#48e0a0"></i>f</b></span>
+    </div>
   </section>
 
   <aside class="panel l hit" id="pl">
@@ -170,9 +186,10 @@ button{font:inherit;color:inherit}
 
   <div id="fb" hidden><span id="fbsym"></span><small>3D view unavailable on this device. The song, data and table still work.</small></div>
   <button id="details" class="hit">DETAILS</button>
+  <button id="tzClose" class="hit" aria-label="Close the zoomed table">✕&nbsp; CLOSE TABLE</button>
 
   <section class="ptable">
-    <div class="pth"><span class="lg">Periodic table (1–118) · click element to inspect · shift+click to seek song</span><span class="sh">Periodic table · tap an element to inspect</span><span class="legend" id="legend"></span></div>
+    <div class="pth"><span class="lg">Periodic table (1–118) · click element to inspect · shift+click to seek song</span><span class="sh">Periodic table · tap it to zoom in</span><span class="legend" id="legend"></span></div>
     <div class="grid hit" id="grid"></div>
   </section>
 
@@ -377,7 +394,120 @@ function buildAtom(e){
   g.add(beads);
   return { g, orb, beads, rings, mats, col, e, born:-1, dying:-1, a:0 };
 }
-function disposeAtom(at){ at.mats.forEach(m => m.dispose()); at.g.traverse(o => { if(o.userData.own && o.geometry) o.geometry.dispose(); if(o.isInstancedMesh) o.dispose(); }); stage.remove(at.root); }
+function disposeAtom(at){ if(at.kind === 'cloud'){ at.pts.geometry.dispose(); at.mats.forEach(m => m.dispose()); stage.remove(at.root); return; } at.mats.forEach(m => m.dispose()); at.g.traverse(o => { if(o.userData.own && o.geometry) o.geometry.dispose(); if(o.isInstancedMesh) o.dispose(); }); stage.remove(at.root); }
+
+
+/* ---------- real orbitals: clouds of places an electron is likely to be found ----------
+   Each occupied orbital is drawn as random samples of its probability density, |psi|^2.
+   Shapes: hydrogen-like orbitals (a radial part times a real spherical harmonic).
+   Sizes: Slater's screening rules give each subshell an effective nuclear charge, and each
+   radial cloud is scaled to the mean radius of the matching Slater orbital. Relative sizes
+   are kept, so inner shells really are that small; the nucleus dot is enlarged. */
+/* one colour family per subshell (s blue, p warm, d violet, f green), one shade per orbital */
+const OPAL = [['#5fb4ff'], ['#ff6f61','#ffa24c','#ffd166'], ['#b48bff','#d58cff','#8f7bff','#e6a0f0','#a684ff'], ['#48e0a0','#74f0c8','#2fc98a','#a0f0a0','#3fd6c0','#86e088','#36e0d8']].map(r => r.map(lin));
+const NSTAR = [0, 1, 2, 3, 3.7, 4.0, 4.2, 4.4];
+const CORES = { '[He]':'1s2', '[Ne]':'[He] 2s2 2p6', '[Ar]':'[Ne] 3s2 3p6', '[Kr]':'[Ar] 3d10 4s2 4p6', '[Xe]':'[Kr] 4d10 5s2 5p6', '[Rn]':'[Xe] 4f14 5d10 6s2 6p6' };
+const SUPD = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+function subshells(cfg){
+  let s = String(cfg || '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, c => SUPD.indexOf(c));
+  for(let k = 0; k < 6 && /\[[A-Z][a-z]?\]/.test(s); k++) s = s.replace(/\[[A-Z][a-z]?\]/g, m => CORES[m] || '');
+  const out = [], re = /(\d)([spdf])(\d+)/g; let m;
+  while((m = re.exec(s))){ const n = +m[1], l = 'spdf'.indexOf(m[2]), occ = +m[3]; const o = out.find(q => q.n === n && q.l === l); if(o) o.occ += occ; else out.push({ n, l, occ }); }
+  return out;
+}
+function zeff(Z, subs, t){   // Slater's rules
+  const gk = o => o.l <= 1 ? o.n*10 : o.n*10 + (o.l === 2 ? 5 : 7), kt = gk(t); let S = 0;
+  for(const o of subs){
+    const k = gk(o), c = o.occ - (o === t ? 1 : 0); if(c <= 0 || k > kt) continue;
+    if(t.l <= 1) S += c * (k === kt ? (t.n === 1 ? 0.30 : 0.35) : o.n === t.n - 1 ? 0.85 : o.n < t.n - 1 ? 1.0 : 0);
+    else S += c * (k === kt ? 0.35 : 1.0);
+  }
+  return Math.max(1, Z - S);
+}
+function Rnl(n, l, x){   // hydrogen-like radial function for Z = 1 (unnormalised), x in bohr
+  const rho = 2*x/n, a = 2*l + 1, k = n - l - 1;
+  let L0 = 1, L1 = 1 + a - rho, L = k === 0 ? L0 : L1;
+  for(let j = 1; j < k; j++){ L = ((2*j + 1 + a - rho)*L1 - (j + a)*L0) / (j + 1); L0 = L1; L1 = L; }
+  return Math.pow(rho, l) * Math.exp(-rho/2) * L;
+}
+const radCache = {};
+function radial(n, l){   // cumulative distribution of r^2 R_nl(r)^2 for Z = 1, r in bohr
+  const key = n*10 + l; if(radCache[key]) return radCache[key];
+  const N = 700, rmax = 3*n*n + 10, r = new Float32Array(N), c = new Float32Array(N); let acc = 0, prev = 0;
+  for(let i = 0; i < N; i++){
+    const x = rmax * i / (N-1), R = Rnl(n, l, x), p = x*x*R*R;
+    if(i) acc += (p + prev) / 2; prev = p; r[i] = x; c[i] = acc;
+  }
+  for(let i = 0; i < N; i++) c[i] /= acc;
+  return radCache[key] = { r, c };
+}
+function radAt(T, u){ let lo = 0, hi = T.c.length - 1; while(hi - lo > 1){ const mid = (lo + hi) >> 1; if(T.c[mid] < u) lo = mid; else hi = mid; } const f = (u - T.c[lo]) / Math.max(1e-9, T.c[hi] - T.c[lo]); return T.r[lo] + f*(T.r[hi] - T.r[lo]); }
+/* real spherical harmonics as shapes on the unit sphere (x, y, z with z up), in the order orbitals fill */
+const YF = [
+  [ () => 1 ],
+  [ (x,y,z) => z, (x,y,z) => x, (x,y,z) => y ],
+  [ (x,y,z) => 3*z*z - 1, (x,y,z) => x*z, (x,y,z) => y*z, (x,y,z) => x*y, (x,y,z) => x*x - y*y ],
+  [ (x,y,z) => z*(5*z*z - 3), (x,y,z) => x*(5*z*z - 1), (x,y,z) => y*(5*z*z - 1), (x,y,z) => z*(x*x - y*y), (x,y,z) => x*y*z, (x,y,z) => x*(x*x - 3*y*y), (x,y,z) => y*(3*x*x - y*y) ],
+];
+const YMAX = YF.map(row => row.map(f => { let m = 0; for(let i = 0; i < 6000; i++){ const z = 2*hash(i*1.37 + 0.1) - 1, ph = 6.2832*hash(i*2.71 + 0.3), q = Math.sqrt(1 - z*z), v = f(q*Math.cos(ph), q*Math.sin(ph), z); m = Math.max(m, v*v); } return m * 1.04; }));
+const cloudU = { uT:{ value:0 }, uPx:{ value:600 } };
+const cloudVS = `attribute vec3 aCol; attribute float aSize; attribute float aPh; uniform float uT; uniform float uPx; uniform float uA; varying vec3 vC; varying float vA;
+  void main(){ vec4 mv = modelViewMatrix*vec4(position, 1.); gl_Position = projectionMatrix*mv; gl_PointSize = max(1.6, aSize * uPx / -mv.z);
+    float tw = 0.5 + 0.5*sin(uT*(1.3 + 2.4*fract(aPh*7.31)) + aPh*6.2832); vC = aCol; vA = uA * (0.35 + 0.65*tw); }`;
+const cloudFS = `varying vec3 vC; varying float vA; void main(){ vec2 d = gl_PointCoord - 0.5; float r = dot(d, d)*4.; if(r > 1.) discard; float a = 1. - r; gl_FragColor = vec4(vC * a * a * vA, 1.); }`;
+let rnd = Math.random;
+function buildCloud(e){
+  const subs = subshells(e.cfg), Z = e.z, narrow = innerWidth <= 860;
+  const nMax = Math.max(...subs.map(o => o.n));
+  const orbs = [];
+  for(const o of subs){
+    const k = 2*o.l + 1, full = o.occ >= 2*k, val = o.n === nMax || !full;
+    const ze = zeff(Z, subs, o), ns = NSTAR[Math.min(7, o.n)];
+    const sc = (ns*(ns + 0.5)) / ((3*o.n*o.n - o.l*(o.l + 1)) / 2) / ze;
+    const T = radial(o.n, o.l), r90 = radAt(T, 0.9) * sc;
+    for(let i = 0; i < k; i++){ const el = (i < o.occ ? 1 : 0) + (i < o.occ - k ? 1 : 0); if(el) orbs.push({ n:o.n, l:o.l, m:i, el, val, sc, T, r90 }); }
+  }
+  const outer = Math.max(...orbs.map(o => o.r90));
+  /* shaped orbitals (p, d, f) get most of the dots; round s orbitals are drawn as a fainter haze so the shapes read */
+  const wt = o => Math.sqrt(o.el) * (o.val ? 3 : 1) * (o.l === 0 ? 0.45 : 1);
+  const budget = narrow ? 7000 : 11000, W = orbs.reduce((a, o) => a + wt(o), 0);
+  orbs.forEach(o => { o.np = Math.max(o.val ? 260 : 80, Math.round(budget * wt(o) / W)); });
+  const N = orbs.reduce((a, o) => a + o.np, 0) + 1;
+  const pos = new Float32Array(N*3), colA = new Float32Array(N*3), size = new Float32Array(N), ph = new Float32Array(N);
+  const KEEP = 0.6;   // draw the most likely region of each orbital (the densest 60% of its probability), as textbook orbital pictures do
+  let p = 0, rMax = 0; const tc = new THREE.Color();
+  for(const o of orbs){
+    const f = YF[o.l][o.m], ym = YMAX[o.l][o.m], k = 2*o.l + 1, br = (o.val ? 0.62 : 0.24) * (o.l === 0 ? 0.55 : 1);
+    tc.copy(OPAL[o.l][o.m % OPAL[o.l].length]);
+    const sz = clamp(0.013 + 0.028*Math.sqrt(o.r90/outer), 0.01, 0.042) * (o.l === 0 ? 0.8 : 1);
+    const M = Math.ceil(o.np / KEEP * 1.06), cand = new Float32Array(M*4);
+    for(let j = 0; j < M; j++){
+      let x, y, z, v = 0, tries = 0;
+      do { z = 2*rnd() - 1; const a = 6.2832*rnd(), q = Math.sqrt(1 - z*z); x = q*Math.cos(a); y = q*Math.sin(a); v = f(x, y, z); v *= v; if(rnd()*ym <= v) break; } while(++tries < 80);
+      const rr = radAt(o.T, rnd()), R = Rnl(o.n, o.l, rr), r = rr * o.sc;
+      cand[j*4] = x*r; cand[j*4+1] = z*r; cand[j*4+2] = y*r; cand[j*4+3] = R*R*v;   // physics z is up on screen
+    }
+    const dens = Array.from({ length:M }, (_, j) => cand[j*4+3]).sort((a, b) => a - b), cut = dens[Math.floor(M*(1 - KEEP))];
+    for(let j = 0; j < M && p < N - 1 && o.np > 0; j++){
+      if(cand[j*4+3] < cut) continue;
+      pos[p*3] = cand[j*4]; pos[p*3+1] = cand[j*4+1]; pos[p*3+2] = cand[j*4+2];
+      rMax = Math.max(rMax, Math.hypot(cand[j*4], cand[j*4+1], cand[j*4+2]));
+      colA[p*3] = tc.r*br; colA[p*3+1] = tc.g*br; colA[p*3+2] = tc.b*br; size[p] = sz*(0.75 + 0.5*rnd()); ph[p] = rnd(); p++; o.np--;
+    }
+  }
+  const wpu = 2.12 / Math.max(1e-6, rMax);
+  for(let i = 0; i < p*3; i++) pos[i] *= wpu;
+  colA[p*3] = colA[p*3+1] = colA[p*3+2] = 1.4; size[p] = 0.06; ph[p] = 0.5; p++;   // the nucleus (enlarged: really ~100,000 times smaller than the atom)
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aCol', new THREE.BufferAttribute(colA, 3));
+  geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); geo.setAttribute('aPh', new THREE.BufferAttribute(ph, 1)); geo.setDrawRange(0, p);
+  const mat = new THREE.ShaderMaterial({ uniforms:{ uT:cloudU.uT, uPx:cloudU.uPx, uA:{ value:0 } }, vertexShader:cloudVS, fragmentShader:cloudFS, transparent:true, depthWrite:false, depthTest:false, blending:THREE.AdditiveBlending });
+  const pts = new THREE.Points(geo, mat); pts.frustumCulled = false;
+  const g = new THREE.Group(); g.add(pts);
+  return { kind:'cloud', g, pts, mats:[mat], col:lin(CATS[e.c][2]), e, born:-1, dying:-1, a:0, orbs:orbs.length };
+}
+let realOrbitals = false;
+function setOrbitals(on){ if(on === realOrbitals) return; realOrbitals = on; if(current){ current.dying = performance.now()/1000; current = null; } }
 
 const stage = new THREE.Group(); scene.add(stage);
 const spin = { q:new THREE.Quaternion(), vx:0, vy:0, auto:0 };
@@ -385,7 +515,7 @@ let atoms = [], current = null;
 function showAtom(e, now){
   if(current && current.e === e) return;
   if(current){ current.dying = now; }
-  const at = buildAtom(e); at.born = now; at.root = new THREE.Group(); at.root.add(at.g); stage.add(at.root);
+  const at = realOrbitals ? buildCloud(e) : buildAtom(e); at.born = now; at.root = new THREE.Group(); at.root.add(at.g); stage.add(at.root);
   atoms.push(at); current = at;
   bgTarget.copy(at.col); tint.color.copy(at.col);
 }
@@ -401,6 +531,7 @@ function updateAtoms(now, dt){
     if(at.dying >= 0){ const k = clamp((now - at.dying)/0.16, 0, 1); a = 1 - k; s = 1 - 0.12*k; if(k >= 1){ disposeAtom(at); return false; } }
     else { const k = clamp((now - at.born)/0.34, 0, 1); const b = 1 + 2.3*Math.pow(k-1,3) + 1.3*Math.pow(k-1,2); s = 0.8 + 0.2*clamp(b, 0, 1.15); a = clamp((now - at.born)/0.12, 0, 1); }
     at.root.scale.setScalar(s);
+    if(at.kind === 'cloud'){ at.mats[0].uniforms.uA.value = a; at.g.rotation.y = now * 0.05; return true; }
     at.mats.forEach(m => { if(m.uniforms) m.uniforms.uA.value = a; else m.opacity = a * (m.userData.base ?? (m.userData.base = m.opacity)); });
     at.beads.visible = at.g.children[1].visible = a > 0.05;
     at.orb.rotation.y = now * 0.15; at.orb.rotation.x = Math.sin(now*0.2) * 0.2;
@@ -417,6 +548,7 @@ function updateAtoms(now, dt){
     return true;
   });
   bgU.uCol.value.lerp(bgTarget, 1 - Math.exp(-dt*7));
+  cloudU.uT.value = now;
 }
 
 /* drag to turn the atom */
@@ -425,6 +557,7 @@ canvas.addEventListener('pointerdown', ev => { if(drag.block) return; drag.on = 
 canvas.addEventListener('pointermove', ev => {
   if(!drag.on) return; const now = performance.now(), dt = Math.max(1, now - drag.t) / 1000;
   const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; drag.x = ev.clientX; drag.y = ev.clientY; drag.t = now;
+  if(Z.on){ Z.pan = clampPan(Z.pan + dx * BP.upp); Z.vel = dx * BP.upp / dt; Z.userT = now; return; }
   spin.vy = dx * 0.006 / dt; spin.vx = dy * 0.006 / dt;
   _q.setFromEuler(_e.set(dy*0.006, dx*0.006, 0)); spin.q.premultiply(_q);
 });
@@ -515,36 +648,81 @@ function updateBoard(t, dt, now, o){
     _m.compose(_v, _q.identity(), _s.set(sc, sc, 1)); tiles.setMatrixAt(idx, _m);
   });
   aState.needsUpdate = true; tiles.instanceMatrix.needsUpdate = true;
+  stepZoom(dt, activeZ || o.codaZ, !o.idle && !o.inspectZ);
 }
-function placeBoard(W, H, atomY, yT, yB, camZ){
+/* On phones the table is too small to read, so tapping it zooms it to fill the screen: drag to pan,
+   tap a tile to inspect it, and while the song plays it follows the element being sung. */
+const BP = { upp:0.01, W:1, narrow:false }, NB = { s:1, tilt:0.86, y:0 }, ZB = { s:1, tilt:0.16, y:0, maxPan:0 };
+const Z = { on:false, k:0, pan:0, vel:0, userT:0 };
+function placeBoard(W, H, atomY, yT, yB, camZ, zTop){
   const upp = 2 * camZ * Math.tan(THREE.MathUtils.degToRad(camera.fov/2)) / H;
   const narrow = W <= 860, tilt = narrow ? 0.3 : 0.86, bw = 18*PX, bh = 9.35*PY + TH;
   const s = Math.min((narrow ? 0.97 : 0.85) * W * upp / bw, (yB - yT) * upp / (bh * Math.cos(tilt))) * (narrow ? 1 : 0.9);
-  board.scale.setScalar(s); board.rotation.set(-tilt, 0, 0);
   const cy = narrow ? yT + bh * s * Math.cos(tilt) / upp / 2 + 8 : (yT + yB)/2 - 0.02 * (yB - yT);
-  board.position.set(0, -(cy - atomY) * upp, 0);
+  Object.assign(BP, { upp, W, narrow }); Object.assign(NB, { s, tilt, y:-(cy - atomY) * upp });
+  const top = zTop || H*0.28, bot = H - 76, room = Math.max(120, bot - top), cz = Math.cos(ZB.tilt);
+  const widePx = Math.min(1020, Math.max(2.4*W, room * 0.92 * bw / (bh * cz)));
+  const sZ = Math.min(widePx * upp / bw, room * 0.95 * upp / (bh * cz));
+  Object.assign(ZB, { s:sZ, y:-((top + bot)/2 - atomY) * upp, maxPan:Math.max(0, (bw*sZ/upp - W)/2 + 14) * upp });
+  if(!narrow && Z.on) setZoom(false);
+  applyBoard();
+}
+const clampPan = x => clamp(x, -ZB.maxPan, ZB.maxPan);
+function applyBoard(){
+  const k = Z.k, e = k*k*(3 - 2*k);
+  board.scale.setScalar(lerp(NB.s, ZB.s, e)); board.rotation.set(-lerp(NB.tilt, ZB.tilt, e), 0, 0);
+  board.position.set(Z.pan * e, lerp(NB.y, ZB.y, e), 0);
+  stage.visible = e < 0.4;
+}
+function setZoom(on, focus){
+  if(on && !BP.narrow) return;
+  Z.on = on; Z.vel = 0; Z.userT = performance.now();
+  if(on && focus){ const i = EL.indexOf(focus); if(i >= 0) Z.pan = clampPan(-tBase[i].x * ZB.s); }
+  document.body.classList.toggle('tzoom', on);
+}
+function stepZoom(dt, followZ, playing){
+  const target = Z.on ? 1 : 0; if(Math.abs(target - Z.k) < 0.001 && !Z.on) { if(Z.k !== target){ Z.k = target; applyBoard(); } return; }
+  Z.k += (target - Z.k) * (1 - Math.exp(-dt*7)); if(Math.abs(target - Z.k) < 0.001) Z.k = target;
+  if(Z.on){
+    if(!drag.on){ Z.pan = clampPan(Z.pan + Z.vel*dt); Z.vel *= Math.exp(-dt*4); }
+    if(playing && followZ && !drag.on && performance.now() - Z.userT > 2500){
+      const i = EL.findIndex(e => e.z === followZ); if(i >= 0){ const want = clampPan(-tBase[i].x * ZB.s); Z.pan += (want - Z.pan) * (1 - Math.exp(-dt*3)); }
+    }
+  }
+  applyBoard();
 }
 const ray = new THREE.Raycaster(), ptr = new THREE.Vector2();
 function pickTile(ev){
   const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left)/r.width)*2 - 1, -((ev.clientY - r.top)/r.height)*2 + 1);
   ray.setFromCamera(ptr, camera); const h = ray.intersectObject(tiles); return h.length ? EL[h[0].instanceId] : null;
 }
-let tileDown = null;
-canvas.addEventListener('pointerdown', ev => { const e = pickTile(ev); tileDown = e ? { e, x:ev.clientX, y:ev.clientY } : null; if(e) drag.block = true; }, true);
-canvas.addEventListener('pointerup', ev => { if(tileDown && Math.hypot(ev.clientX - tileDown.x, ev.clientY - tileDown.y) < 6) tileClick(tileDown.e, ev.shiftKey); tileDown = null; drag.block = false; });
+/* an invisible plane behind the tiles, so a tap anywhere on the table (gaps included) can zoom it on phones */
+const boardHit = new THREE.Mesh(new THREE.PlaneGeometry(18*PX + 0.5, 9.35*PY + TH + 0.5), new THREE.MeshBasicMaterial({ visible:false }));
+boardHit.position.z = -0.1; board.add(boardHit);
+function nearestTileOnBoard(ev){
+  const r = canvas.getBoundingClientRect(); ptr.set(((ev.clientX - r.left)/r.width)*2 - 1, -((ev.clientY - r.top)/r.height)*2 + 1);
+  ray.setFromCamera(ptr, camera); const h = ray.intersectObject(boardHit); if(!h.length) return null;
+  const lp = board.worldToLocal(h[0].point.clone()); let best = null, bd = 1e9;
+  EL.forEach((e, i) => { if(e.z > 102 && tS[i].ghost > 0.5) return; const d = (tBase[i].x - lp.x)**2 + ((tBase[i].y - lp.y)*2)**2; if(d < bd){ bd = d; best = e; } });
+  return best;
+}
+let tileDown = null; window.__pickAt = (x, y) => { const e = pickTile({ clientX:x, clientY:y }); return e ? e.s : null; };
+canvas.addEventListener('pointerdown', ev => { const e = pickTile(ev) || (BP.narrow && !Z.on ? nearestTileOnBoard(ev) : null); tileDown = e ? { e, x:ev.clientX, y:ev.clientY } : null; if(e && !Z.on) drag.block = true; }, true);
+canvas.addEventListener('pointerup', ev => { if(tileDown && Math.hypot(ev.clientX - tileDown.x, ev.clientY - tileDown.y) < 6){ if(BP.narrow && !Z.on) setZoom(true, tileDown.e); else tileClick(tileDown.e, ev.shiftKey); } tileDown = null; drag.block = false; });
 canvas.addEventListener('pointermove', ev => { if(drag.on) return; const e = pickTile(ev); hoverZ = e ? e.z : null; canvas.style.cursor = e ? 'pointer' : ''; });
 canvas.addEventListener('pointerleave', () => { hoverZ = null; });
-function resize(W, H, atomY, D, yT, yB){
+function resize(W, H, atomY, D, yT, yB, zTop){
   renderer.setSize(W, H, false); composer.setSize(W, H); bloom.resolution.set(W/2, H/2);
   camera.aspect = W/H;
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov/2)), R = 2.32;
   camera.position.set(0, 0, R * H / (D * t));
+  cloudU.uPx.value = H * renderer.getPixelRatio() / 2 / t;
   camera.setViewOffset(W, H, 0, H/2 - atomY, W, H);
   camera.updateProjectionMatrix();
   bgU.uC.value.set(0, 1 - 2*atomY/H); bgU.uAsp.value = W/H;
-  placeBoard(W, H, atomY, yT, yB, camera.position.z);
+  placeBoard(W, H, atomY, yT, yB, camera.position.z, zTop);
 }
-return { showAtom, updateAtoms, resize, updateBoard, setTileColors, draw: () => composer.render() };
+return { showAtom, updateAtoms, resize, updateBoard, setTileColors, setOrbitals, setZoom, zoomed: () => Z.on, draw: () => composer.render(), _cloud: e => buildCloud(e) };
 }
 
 /* ---------- layout: keep the atom centred between the title and the table ---------- */
@@ -558,7 +736,7 @@ function layout(){
   const D = Math.max(120, Math.min((bot - top) * 1.13, sideRoom));
   atomY = (top + bot) / 2 + (bot - top) * 0.035;
   const yT = $('.pth').getBoundingClientRect().bottom + 4, yB = $('#grid').getBoundingClientRect().bottom;
-  if(G3) G3.resize(W, H, atomY, D, yT, yB);
+  if(G3) G3.resize(W, H, atomY, D, yT, yB, $('#tsub').getBoundingClientRect().bottom + 12);
   const fb = $('#fb'); fb.style.top = atomY + 'px'; fb.style.width = fb.style.height = (D * 0.72) + 'px';
   drawSpectrum(shown); drawWave(true);
 }
@@ -706,6 +884,16 @@ function applyHeat(){
   }));
 }
 
+/* ---------- atom drawing: stylised or real orbitals ---------- */
+let orbReal = store.get('e3d.orbitals', 'styl') === 'real';
+function setOrbMode(on, save = true){
+  orbReal = on; document.body.classList.toggle('real', on);
+  document.querySelectorAll('#omode button').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.o === 'real') === on)));
+  if(G3) try{ G3.setOrbitals(on); }catch(err){ lose3D(err); }
+  if(save) store.set('e3d.orbitals', on ? 'real' : 'styl');
+}
+$('#omode').onclick = ev => { const b = ev.target.closest('button'); if(b) setOrbMode(b.dataset.o === 'real'); };
+
 /* ---------- transport ---------- */
 function setPill(){
   const playing = !audio.paused;
@@ -736,13 +924,15 @@ function setSheet(on){
   $('#details').textContent = on ? 'CLOSE' : 'DETAILS'; drawSpectrum(shown);
 }
 $('#details').onclick = () => setSheet(!document.body.classList.contains('sheet'));
+$('#tzClose').onclick = () => { if(G3) G3.setZoom(false); };
 addEventListener('resize', () => { if(innerWidth > 860 && document.body.classList.contains('sheet')) setSheet(false); });
 addEventListener('keydown', ev => {
   if(ev.target.tagName === 'INPUT') return;
   if(ev.code === 'Space'){ ev.preventDefault(); togglePlay(); }
-  else if(ev.key === 'Escape'){ $('#settings').hidden = true; $('#ihelp').hidden = true; if(document.body.classList.contains('sheet')) setSheet(false); }
+  else if(ev.key === 'Escape'){ $('#settings').hidden = true; $('#ihelp').hidden = true; if(document.body.classList.contains('sheet')) setSheet(false); if(G3 && G3.zoomed()) G3.setZoom(false); }
   else if(ev.key === 'ArrowRight' || ev.key === 'ArrowLeft'){ const z = clamp((shown ? shown.z : 18) + (ev.key === 'ArrowRight' ? 1 : -1), 1, 118); inspect = byZ(z); if(!audio.paused) audio.pause(); render(inspect); }
   else if((ev.key === 't' || ev.key === 'T') && tapping) tap();
+  else if(ev.key === 'o' || ev.key === 'O') setOrbMode(!orbReal);
 });
 
 /* ---------- sync tools ---------- */
@@ -903,10 +1093,10 @@ async function boot(){
   buildGrid(); applyHeat();
   render(byZ(18));
   try{ await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))]); }catch(e){}
-  try{ if(typeof THREE === 'undefined') throw new Error('the 3D library did not load'); G3 = init3D(); document.body.classList.add('has3d'); applyHeat(); }
+  try{ if(typeof THREE === 'undefined') throw new Error('the 3D library did not load'); G3 = init3D(); document.body.classList.add('has3d'); applyHeat(); setOrbMode(orbReal, false); }
   catch(err){ G3 = null; $('#gl').hidden = true; $('#fb').hidden = false; toast('3D view unavailable: ' + (err && err.message || err)); }
   layout(); requestAnimationFrame(loop);
-  window.__setT = t => { window.__T = t; inspect = null; };
+  window.__setT = t => { window.__T = t; inspect = null; }; window.__G3 = G3;
   window.__select = z => { inspect = byZ(z); render(inspect); };
   window.__view = setView;
   if(location.hash === '#original' || store.get('e3d.view', 'show') === 'orig') setView(true, false);
